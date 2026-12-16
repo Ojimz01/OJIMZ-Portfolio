@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Featured web development work by OJIMZ, including the Smart Community Platform.">
+  <title>Projects | OJIMZ</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages/projects.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="container nav-wrapper">
+      <a class="brand" href="index.html" aria-label="OJIMZ home">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-name">OJIMZ</span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link" href="about.html">About</a></li>
+          <li><a class="nav-link" href="skills.html">Skills</a></li>
+          <li><a class="nav-link is-active" href="projects.html" aria-current="page">Projects</a></li>
+          <li><a class="nav-link" href="resume.html">CV / Resume</a></li>
+          <li><a class="nav-link nav-link--cta" href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-hero page-hero--inner" aria-labelledby="projects-title">
+      <div class="container">
+        <p class="eyebrow">Selected Work</p>
+        <h1 id="projects-title" class="page-title">A featured project, built with <span class="text-accent">care</span>.</h1>
+        <p class="hero-lead">
+          A focused look at real web development work. This section is intentionally simple and designed to grow as more projects are added.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="projects-list-title">
+      <div class="container">
+        <div class="section-header section-header--row">
+          <div>
+            <p class="eyebrow">Portfolio</p>
+            <h2 id="projects-list-title">Featured project</h2>
+            <p class="section-lead">One project, presented clearly with a live website link and an honest description.</p>
+          </div>
+        </div>
+
+        <div class="grid projects-grid" id="projects-grid">
+          <article class="card project-card project-card--featured" data-category="web">
+            <div class="project-media">
+              <a class="project-media-link" href="https://smarty-community-platform.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Visit Smart Community Platform live website">
+                <img src="assets/images/projects/smart-community-platform.png" alt="Screenshot of the Smart Community Platform website homepage" width="1440" height="1000">
+              </a>
+            </div>
+            <div class="project-body">
+              <div class="project-meta">
+                <span>Web Development</span>
+                <span>Featured Project</span>
+              </div>
+              <p class="card-index">01 / Project</p>
+              <h3 class="card-title">Smart Community Platform</h3>
+              <p class="card-text">
+                A community services marketplace connecting people with service providers. This real web development project presents a clear, practical way to bring community service needs together in one digital experience.
+              </p>
+              <div class="card-actions">
+                <a class="btn btn-primary" href="https://smarty-community-platform.vercel.app/" target="_blank" rel="noopener noreferrer">Visit Live Website</a>
+                <a class="text-link" href="projects/smart-community-platform.html">View project details</a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <p class="section-note">The layout is ready for additional projects to be added later.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand brand--footer" href="index.html" aria-label="OJIMZ home">
+          <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+          <span class="brand-name">OJIMZ</span>
+        </a>
+        <p class="footer-tagline">Building thoughtful digital experiences.</p>
+      </div>
+
+      <div class="footer-nav" aria-label="Footer navigation">
+        <p class="footer-heading">Pages</p>
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="resume.html">CV / Resume</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-contact">
+        <p class="footer-heading">Connect</p>
+        <ul class="footer-links">
+          <!-- Replace # with your real email/social links. -->
+          <li><a href="contact.html">Contact page</a></li>
+          <li><a href="#" aria-disabled="true">Email (add link)</a></li>
+          <li><a href="#" aria-disabled="true">GitHub (add link)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p class="copyright">&copy; <span id="current-year"></span> OJIMZ. All rights reserved.</p>
+      <a class="back-to-top" href="#main-content">Back to top</a>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/pages/projects.js" defer></script>
+</body>
+</html>

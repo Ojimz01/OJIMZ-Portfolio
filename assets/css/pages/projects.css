@@ -1,0 +1,71 @@
+/*
+  OJIMZ Portfolio — Projects Page Styles
+  ----------------------------------------
+  Scalable project showcase + detail page support.
+*/
+
+.projects-grid {
+  align-items: start;
+  max-width: 980px;
+}
+
+.project-card {
+  height: 100%;
+}
+
+/* Featured single-project layout; new cards can reuse the base .project-card pattern. */
+.project-card--featured .project-media img {
+  aspect-ratio: 16 / 9;
+  min-height: 260px;
+  object-position: top center;
+  filter: none;
+}
+
+.project-card:hover .project-media img {
+  transform: scale(1.01);
+  filter: none;
+}
+
+.project-card--featured .project-body {
+  padding: 36px;
+}
+
+.project-card .card-title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin-bottom: 16px;
+}
+
+.project-card .card-text {
+  max-width: 720px;
+  font-size: 1.05rem;
+  line-height: 1.85;
+}
+
+.project-card .project-meta {
+  margin-bottom: 20px;
+}
+
+.project-card .card-actions {
+  margin-top: 32px;
+}
+
+/* Detail pages */
+.project-detail-title {
+  font-size: clamp(3rem, 6vw, 5rem);
+  line-height: 1;
+}
+
+.project-detail-hero .btn-primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #fffaf6;
+}
+
+.project-detail-hero .btn-primary:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.detail-aside .card {
+  padding: 32px;
+}

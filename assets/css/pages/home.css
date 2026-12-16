@@ -1,0 +1,17 @@
+/*
+  OJIMZ Portfolio — Home Page Styles
+  ----------------------------------------
+  Page-specific styles for index.html.
+  (Foundational setup — expand in later phases.)
+*/
+
+.home-hero {
+  /* Reserved for home hero layout enhancements (visual panel, stats, etc.). */
+}
+
+.hero-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: var(--space-6);
+}

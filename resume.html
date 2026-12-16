@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="OJIMZ CV / Resume — a web-based resume with a downloadable PDF option.">
+  <title>CV / Resume | OJIMZ</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages/resume.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="container nav-wrapper">
+      <a class="brand" href="index.html" aria-label="OJIMZ home">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-name">OJIMZ</span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="index.html">Home</a></li>
+          <li><a class="nav-link" href="about.html">About</a></li>
+          <li><a class="nav-link" href="skills.html">Skills</a></li>
+          <li><a class="nav-link" href="projects.html">Projects</a></li>
+          <li><a class="nav-link is-active" href="resume.html" aria-current="page">CV / Resume</a></li>
+          <li><a class="nav-link nav-link--cta" href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-hero page-hero--inner" aria-labelledby="resume-title">
+      <div class="container">
+        <p class="eyebrow">CV / Resume</p>
+        <h1 id="resume-title" class="page-title">My <span class="text-accent">resume</span></h1>
+        <p class="hero-lead">
+          A clear overview of my profile, skills, and work. This page is designed to grow as I gain more experience and complete more projects.
+        </p>
+        <div class="hero-actions">
+          <!-- Replace the href with the real PDF path once added to assets/docs/. -->
+          <a class="btn btn-primary" href="assets/docs/OJIMZ-Resume.pdf" download>Download CV (PDF)</a>
+          <a class="btn btn-secondary" href="contact.html">Contact Me</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="resume-overview-title">
+      <div class="container">
+        <div class="resume-layout">
+          <aside class="resume-sidebar card">
+            <p class="eyebrow">Profile</p>
+            <h2 id="resume-overview-title" class="resume-name">OJIMZ</h2>
+            <p class="resume-role">Frontend Web Developer | Aspiring Software Developer</p>
+
+            <div class="resume-block">
+              <h3 class="resume-block-title">Contact</h3>
+              <ul class="resume-list">
+                <li><span class="resume-label">Email:</span> <a href="contact.html">ojimadaniel2013@gmail.com</a></li>
+                <li><span class="resume-label">Portfolio:</span> <a href="index.html">OJIMZ Portfolio</a></li>
+                <li><span class="resume-label">Location:</span> Jos, Plateau State, Nigeria.</li>
+              </ul>
+            </div>
+
+            <div class="resume-block">
+              <h3 class="resume-block-title">Core Skills</h3>
+              <p class="placeholder-copy">"My current focus is frontend development, working with HTML, CSS and JavaScript while exploring mobile app development with React Native. I'm passionate about building practical digital products and continuously improving my skills."</p>
+            </div>
+          </aside>
+
+          <div class="resume-main">
+            <article class="card resume-section">
+              <p class="eyebrow">Summary</p>
+              <h2 class="section-title-sm">Professional Summary</h2>
+              <p class="placeholder-copy">[Write a short, honest summary about who you are, what you build, and what you're looking for.]</p>
+            </article>
+
+            <article class="card resume-section">
+              <p class="eyebrow">Projects</p>
+              <h2 class="section-title-sm">Projects</h2>
+              <p class="placeholder-copy">[List selected projects with brief, factual descriptions. You can mirror the best entries from your Projects page.]</p>
+            </article>
+
+            <article class="card resume-section">
+              <p class="eyebrow">Experience</p>
+              <h2 class="section-title-sm">Experience</h2>
+              <p class="placeholder-copy">[Add real experience entries when available. If you don't have formal experience yet, this section can highlight practical project work or be updated later.]</p>
+            </article>
+
+            <article class="card resume-section">
+              <p class="eyebrow">Education</p>
+              <h2 class="section-title-sm">Education</h2>
+              <p class="placeholder-copy">[Add real education or training details here when ready.]</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand brand--footer" href="index.html" aria-label="OJIMZ home">
+          <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+          <span class="brand-name">OJIMZ</span>
+        </a>
+        <p class="footer-tagline">Building thoughtful digital experiences.</p>
+      </div>
+
+      <div class="footer-nav" aria-label="Footer navigation">
+        <p class="footer-heading">Pages</p>
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="resume.html">CV / Resume</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-contact">
+        <p class="footer-heading">Connect</p>
+        <ul class="footer-links">
+          <!-- Replace # with your real email/social links. -->
+          <li><a href="contact.html">Contact page</a></li>
+          <li><a href="#" aria-disabled="true">Email (add link)</a></li>
+          <li><a href="#" aria-disabled="true">GitHub (add link)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p class="copyright">&copy; <span id="current-year"></span> OJIMZ. All rights reserved.</p>
+      <a class="back-to-top" href="#main-content">Back to top</a>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>

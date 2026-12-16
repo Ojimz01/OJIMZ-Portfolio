@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="OJIMZ logo">
+  <rect width="64" height="64" fill="#171717"/>
+  <rect x="1" y="1" width="62" height="62" fill="none" stroke="#B7C4A5" stroke-opacity="0.7"/>
+  <path d="M24 22 L16 32 L24 42" fill="none" stroke="#A65D43" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M40 22 L48 32 L40 42" fill="none" stroke="#A65D43" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M35 20 L29 44" fill="none" stroke="#F3F0E9" stroke-width="2.5" stroke-linecap="square" opacity="0.9"/>
+</svg>

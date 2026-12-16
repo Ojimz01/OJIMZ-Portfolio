@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="OJIMZ — Personal developer portfolio. Explore projects, skills, and ways to get in touch.">
+  <title>OJIMZ | Developer Portfolio</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages/home.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="container nav-wrapper">
+      <a class="brand" href="index.html" aria-label="OJIMZ home">
+        <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+        <span class="brand-name">OJIMZ</span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link is-active" href="index.html" aria-current="page">Home</a></li>
+          <li><a class="nav-link" href="about.html">About</a></li>
+          <li><a class="nav-link" href="skills.html">Skills</a></li>
+          <li><a class="nav-link" href="projects.html">Projects</a></li>
+          <li><a class="nav-link" href="resume.html">CV / Resume</a></li>
+          <li><a class="nav-link nav-link--cta" href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="page-hero" aria-labelledby="home-title">
+      <div class="container">
+        <p class="eyebrow">Personal Developer Portfolio</p>
+        <h1 id="home-title" class="hero-title">
+          <span class="hero-greeting">Hi, I'm</span>
+          <span class="hero-name text-accent">OJIMZ.</span>
+        </h1>
+        <p class="hero-lead">
+          I'm a frontend developer passionate about building thoughtful digital experiences and turning ideas into functional products.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="projects.html">View Projects</a>
+          <a class="btn btn-secondary" href="contact.html">Get in Touch</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="home-overview-title">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow">Overview</p>
+          <h2 id="home-overview-title">Built to grow with me</h2>
+          <p class="section-lead">This portfolio is structured to showcase real projects, skills, and progress over time.</p>
+        </div>
+        <div class="grid grid-3">
+          <article class="card">
+            <h3 class="card-title">Projects</h3>
+            <p class="card-text">A dedicated space to present work with clear descriptions, context, and links.</p>
+            <a class="text-link" href="projects.html">Explore projects</a>
+          </article>
+          <article class="card">
+            <h3 class="card-title">Skills</h3>
+            <p class="card-text">A clear, honest view of the tools and technologies I use and continue to learn.</p>
+            <a class="text-link" href="skills.html">View skills</a>
+          </article>
+          <article class="card">
+            <h3 class="card-title">Get in touch</h3>
+            <p class="card-text">Easy ways to connect for opportunities, collaboration, or a conversation.</p>
+            <a class="text-link" href="contact.html">Contact me</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="brand brand--footer" href="index.html" aria-label="OJIMZ home">
+          <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+          <span class="brand-name">OJIMZ</span>
+        </a>
+        <p class="footer-tagline">Building thoughtful digital experiences.</p>
+      </div>
+
+      <div class="footer-nav" aria-label="Footer navigation">
+        <p class="footer-heading">Pages</p>
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="skills.html">Skills</a></li>
+          <li><a href="projects.html">Projects</a></li>
+          <li><a href="resume.html">CV / Resume</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-contact">
+        <p class="footer-heading">Connect</p>
+        <ul class="footer-links">
+          <!-- Replace # with your real email/social links. -->
+          <li><a href="contact.html">Contact page</a></li>
+          <li><a href="#" aria-disabled="true">Email (ojimadaniel2013@gmail.com)</a></li>
+          <li><a href="#" aria-disabled="true">GitHub (https://github.com/Ojimz01)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p class="copyright">&copy; <span id="current-year"></span> OJIMZ. All rights reserved.</p>
+      <a class="back-to-top" href="#main-content">Back to top</a>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/pages/home.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+/*
+  OJIMZ Portfolio — Resume Page Styles
+  ----------------------------------------
+  Page-specific styles for resume.html.
+*/
+
+.resume-layout {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (min-width: 980px) {
+  .resume-layout {
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  }
+}
+
+.resume-sidebar {
+  position: relative;
+}
+
+@media (min-width: 980px) {
+  .resume-sidebar {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+  }
+}
+
+.resume-name {
+  font-size: 2rem;
+  margin-bottom: 6px;
+}
+
+.resume-role {
+  color: var(--color-accent-2);
+  font-weight: var(--weight-medium);
+  margin-bottom: var(--space-6);
+}
+
+.resume-block {
+  padding-top: var(--space-5);
+  margin-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+.resume-block-title {
+  font-size: 1rem;
+  margin-bottom: var(--space-3);
+}
+
+.resume-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.resume-list li {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+
+.resume-label {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+
+.resume-main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.resume-section .placeholder-copy:last-child {
+  margin-bottom: 0;
+}
+
+/* Print-friendly baseline (expanded in later phases) */
+@media print {
+  .site-header,
+  .site-footer,
+  .hero-actions,
+  .skip-link {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #111;
+  }
+
+  .card {
+    box-shadow: none;
+    border: 1px solid #ccc;
+    background: #fff;
+  }
+}
