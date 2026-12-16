@@ -6,21 +6,16 @@
 
 .resume-layout {
   display: grid;
-  gap: 24px;
+  gap: 28px;
   align-items: start;
 }
 
 @media (min-width: 980px) {
   .resume-layout {
     grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    gap: 40px;
   }
-}
 
-.resume-sidebar {
-  position: relative;
-}
-
-@media (min-width: 980px) {
   .resume-sidebar {
     position: sticky;
     top: calc(var(--header-height) + 24px);
@@ -28,13 +23,22 @@
 }
 
 .resume-name {
-  font-size: 2rem;
+  font-size: 2.2rem;
   margin-bottom: 6px;
 }
 
 .resume-role {
-  color: var(--color-accent-2);
-  font-weight: var(--weight-medium);
+  color: var(--color-accent);
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.resume-brand {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
   margin-bottom: var(--space-6);
 }
 
@@ -45,8 +49,12 @@
 }
 
 .resume-block-title {
-  font-size: 1rem;
-  margin-bottom: var(--space-3);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: var(--space-4);
 }
 
 .resume-list {
@@ -58,11 +66,30 @@
 .resume-list li {
   color: var(--color-text-muted);
   font-size: 0.95rem;
+  line-height: 1.6;
 }
 
 .resume-label {
   color: var(--color-text);
-  font-weight: var(--weight-medium);
+  font-weight: 500;
+}
+
+.resume-skill-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+}
+
+.resume-skill-list li {
+  padding: 8px 12px;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--color-text);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
 }
 
 .resume-main {
@@ -71,27 +98,100 @@
   gap: 24px;
 }
 
-.resume-section .placeholder-copy:last-child {
-  margin-bottom: 0;
+.resume-section .section-title-sm {
+  margin-bottom: 16px;
 }
 
-/* Print-friendly baseline (expanded in later phases) */
-@media print {
-  .site-header,
-  .site-footer,
-  .hero-actions,
-  .skip-link {
-    display: none !important;
-  }
+.resume-text {
+  color: var(--color-text-muted);
+  line-height: 1.8;
+  max-width: 760px;
+}
 
-  body {
-    background: #fff;
-    color: #111;
-  }
+.resume-skill-groups {
+  display: grid;
+  gap: 24px;
+}
 
-  .card {
-    box-shadow: none;
-    border: 1px solid #ccc;
-    background: #fff;
+@media (min-width: 700px) {
+  .resume-skill-groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+.resume-group-title {
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  color: var(--color-text);
+}
+
+.resume-entry + .resume-entry {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.resume-entry-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+@media (min-width: 700px) {
+  .resume-entry-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+}
+
+.resume-entry-title {
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.resume-entry-meta {
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+}
+
+.resume-entry-date {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+.resume-bullets {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 0;
+}
+
+.resume-bullets li {
+  position: relative;
+  padding-left: 18px;
+  color: var(--color-text-muted);
+  line-height: 1.75;
+}
+
+.resume-bullets li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent-2);
 }

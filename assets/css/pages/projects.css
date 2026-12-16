@@ -69,3 +69,30 @@
 .detail-aside .card {
   padding: 32px;
 }
+
+.project-feature-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+
+.project-feature-list li {
+  position: relative;
+  padding-left: 18px;
+  color: var(--color-text-muted);
+  line-height: 1.75;
+}
+
+.project-feature-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent-2);
+}
