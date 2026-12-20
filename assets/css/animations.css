@@ -7,33 +7,50 @@
 
 /* ---------- opt-in base (only when JS is active) ---------- */
 html.js-animations [data-reveal] {
+  --reveal-x: 0px;
+  --reveal-y: 26px;
+  --reveal-scale: 1;
+  --lift-y: 0px;
   opacity: 0;
-  transform: translate3d(0, 26px, 0);
+  transform: translate3d(var(--reveal-x), calc(var(--reveal-y) + var(--lift-y)), 0) scale(var(--reveal-scale));
   transition:
     opacity 720ms var(--ease-out) var(--reveal-delay, 0ms),
     transform 720ms var(--ease-out) var(--reveal-delay, 0ms),
     filter 720ms var(--ease-out) var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
-html.js-animations [data-reveal="left"] { transform: translate3d(-30px, 0, 0); }
-html.js-animations [data-reveal="right"] { transform: translate3d(30px, 0, 0); }
-html.js-animations [data-reveal="scale"] { transform: scale(0.97); }
+html.js-animations [data-reveal="left"] { --reveal-x: -30px; --reveal-y: 0px; }
+html.js-animations [data-reveal="right"] { --reveal-x: 30px; --reveal-y: 0px; }
+html.js-animations [data-reveal="scale"] { --reveal-scale: 0.97; }
 html.js-animations [data-reveal][data-reveal].is-visible {
+  --reveal-x: 0px;
+  --reveal-y: 0px;
+  --reveal-scale: 1;
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(var(--reveal-x), calc(var(--reveal-y) + var(--lift-y)), 0) scale(var(--reveal-scale));
   filter: none;
   will-change: auto;
 }
-html.js-animations [data-reveal-group] > [data-reveal-item] {
+
+html.js-animations [data-reveal-group] > [data-reveal-item],
+html.js-animations [data-timeline] > [data-timeline-item] {
+  --reveal-x: 0px;
+  --reveal-y: 22px;
+  --reveal-scale: 1;
+  --lift-y: 0px;
   opacity: 0;
-  transform: translate3d(0, 22px, 0);
+  transform: translate3d(var(--reveal-x), calc(var(--reveal-y) + var(--lift-y)), 0) scale(var(--reveal-scale));
   transition:
     opacity 640ms var(--ease-out) var(--item-delay, 0ms),
     transform 640ms var(--ease-out) var(--item-delay, 0ms);
 }
-html.js-animations [data-reveal-group][data-reveal-group].is-visible > [data-reveal-item] {
+html.js-animations [data-reveal-group][data-reveal-group].is-visible > [data-reveal-item],
+html.js-animations [data-timeline][data-timeline].is-visible > [data-timeline-item] {
+  --reveal-x: 0px;
+  --reveal-y: 0px;
+  --reveal-scale: 1;
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(var(--reveal-x), calc(var(--reveal-y) + var(--lift-y)), 0) scale(var(--reveal-scale));
 }
 
 /* ---------- scroll progress ---------- */
@@ -48,6 +65,15 @@ html.js-animations [data-reveal-group][data-reveal-group].is-visible > [data-rev
   background: linear-gradient(90deg, var(--color-accent), var(--color-accent-2));
   pointer-events: none;
   will-change: transform;
+}
+
+/* ---------- subtle page transition (no interception, no preloader) ---------- */
+@keyframes page-enter {
+  from { opacity: 0.94; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+body:not(.about-page) #main-content {
+  animation: page-enter 460ms var(--ease-out) both;
 }
 
 /* ---------- navigation transitions ---------- */
@@ -107,6 +133,7 @@ html.js-animations .hero-orb { opacity: 0.42; }
 
 html.js-animations .home-hero .eyebrow,
 html.js-animations .home-hero .hero-title,
+html.js-animations .home-hero .typing-role,
 html.js-animations .home-hero .hero-lead,
 html.js-animations .home-hero .hero-actions,
 html.js-animations .home-hero .home-hero-meta,
@@ -116,9 +143,10 @@ html.js-animations .home-hero .home-wordmark {
 }
 html.js-animations .home-hero .eyebrow { animation-delay: 80ms; }
 html.js-animations .home-hero .hero-title { animation-delay: 180ms; }
-html.js-animations .home-hero .hero-lead { animation-delay: 300ms; }
-html.js-animations .home-hero .hero-actions { animation-delay: 420ms; }
-html.js-animations .home-hero .home-hero-meta { animation-delay: 520ms; }
+html.js-animations .home-hero .typing-role { animation-delay: 250ms; }
+html.js-animations .home-hero .hero-lead { animation-delay: 340ms; }
+html.js-animations .home-hero .hero-actions { animation-delay: 440ms; }
+html.js-animations .home-hero .home-hero-meta { animation-delay: 540ms; }
 html.js-animations .home-hero .home-wordmark { animation-delay: 260ms; }
 @keyframes hero-intro {
   from { opacity: 0; transform: translate3d(0, 22px, 0); }
@@ -145,6 +173,46 @@ html.js-animations .home-hero .home-wordmark { animation-delay: 260ms; }
 }
 @keyframes caret-blink { 50% { opacity: 0; } }
 
+/* ---------- one-time technology orbit around the OJIMZ wordmark ---------- */
+.home-wordmark { position: relative; }
+.tech-orbit {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tech-orbit-item {
+  position: absolute;
+  z-index: 2;
+  padding: 5px 9px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 32%, var(--color-border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+.tech-orbit-item--1 { top: 10px; left: 12px; --orbit-from-x: -10px; --orbit-from-y: -8px; --orbit-delay: 560ms; }
+.tech-orbit-item--2 { top: 10px; right: 12px; --orbit-from-x: 10px; --orbit-from-y: -8px; --orbit-delay: 640ms; }
+.tech-orbit-item--3 { bottom: 10px; left: 12px; --orbit-from-x: -10px; --orbit-from-y: 8px; --orbit-delay: 720ms; }
+.tech-orbit-item--4 { bottom: 10px; right: 12px; --orbit-from-x: 10px; --orbit-from-y: 8px; --orbit-delay: 800ms; }
+html.js-animations .tech-orbit-item {
+  opacity: 0;
+  animation: orbit-in 620ms var(--ease-out) both;
+  animation-delay: var(--orbit-delay, 560ms);
+}
+@keyframes orbit-in {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--orbit-from-x, 0px), var(--orbit-from-y, 8px), 0) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
 /* ---------- buttons ---------- */
 html.js-animations .btn {
   transition:
@@ -162,23 +230,30 @@ html.js-animations .text-link {
 }
 html.js-animations .text-link:hover { transform: translateX(3px); }
 
-/* ---------- project cards ---------- */
+/* ---------- project and skill cards ---------- */
 html.js-animations .project-card,
 html.js-animations .skill-card {
+  --lift-y: 0px;
+  border-color: var(--color-border);
   transition:
-    transform var(--dur-med) var(--ease-out),
+    transform 720ms var(--ease-out) var(--reveal-delay, 0ms),
     box-shadow var(--dur-med) var(--ease-out),
     border-color var(--dur-med) var(--ease-standard);
 }
 html.js-animations .project-card:hover,
-html.js-animations .skill-card:hover {
+html.js-animations .project-card:focus-within,
+html.js-animations .skill-card:hover,
+html.js-animations .skill-card:focus-within {
+  --lift-y: -5px;
   border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
   box-shadow: var(--shadow-md);
 }
 html.js-animations .project-media img {
   transition: transform 700ms var(--ease-out), filter 500ms var(--ease-out);
 }
-html.js-animations .project-card:hover .project-media img { transform: scale(1.045); }
+html.js-animations .project-card:hover .project-media img,
+html.js-animations .project-card:focus-within .project-media img { transform: scale(1.045); }
+html.js-animations .project-card .card-actions .btn { position: relative; }
 html.js-animations .project-card .card-actions .btn::after {
   content: "";
   position: absolute;
@@ -189,16 +264,75 @@ html.js-animations .project-card .card-actions .btn::after {
   pointer-events: none;
   transition: opacity var(--dur-med) var(--ease-out), transform var(--dur-med) var(--ease-out);
 }
-html.js-animations .project-card .card-actions .btn { position: relative; }
-html.js-animations .project-card:hover .card-actions .btn::after { opacity: 0.5; transform: scale(1); }
+html.js-animations .project-card:hover .card-actions .btn::after,
+html.js-animations .project-card:focus-within .card-actions .btn::after { opacity: 0.5; transform: scale(1); }
 
-/* ---------- skills: no fake indicators, just honest motion ---------- */
+html.js-animations [data-tilt] { transform-style: preserve-3d; }
+html.js-animations [data-reveal][data-reveal].is-visible[data-tilt],
+html.js-animations [data-reveal-group][data-reveal-group].is-visible > [data-reveal-item][data-tilt] {
+  transform:
+    perspective(900px)
+    rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg))
+    translate3d(var(--reveal-x, 0px), calc(var(--reveal-y, 0px) + var(--lift-y, 0px)), 0)
+    scale(var(--reveal-scale, 1));
+}
+
+/* Skills: no invented proficiency indicators — just honest motion. */
 html.js-animations .skill-card::before { transition: background-color var(--dur-med) var(--ease-standard); }
-html.js-animations .skill-card:hover { transform: translate3d(0, -3px, 0); }
+html.js-animations .skill-card:hover { --lift-y: -3px; }
 html.js-animations .skill-card .tag {
   transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-standard);
 }
 html.js-animations .skill-card .tag:hover { transform: translateY(-2px); border-color: var(--color-accent); }
+
+/* ---------- developer journey timeline ---------- */
+[data-timeline] {
+  --timeline-pad: 40px;
+  --timeline-line-x: 11px;
+  position: relative;
+  padding-left: var(--timeline-pad);
+}
+[data-timeline]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--timeline-line-x);
+  width: 2px;
+  background: linear-gradient(180deg, var(--color-accent), color-mix(in srgb, var(--color-accent-2) 70%, var(--color-accent)));
+  opacity: 0.7;
+}
+[data-timeline-item] { position: relative; }
+[data-timeline-item]::before {
+  content: "";
+  position: absolute;
+  top: 38px;
+  left: calc(var(--timeline-line-x) - var(--timeline-pad) - 5px);
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 8%, transparent);
+}
+html.js-animations [data-timeline]::before {
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 1200ms var(--ease-out);
+}
+html.js-animations [data-timeline][data-timeline].is-visible::before { transform: scaleY(1); }
+html.js-animations [data-timeline-item]::before {
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    opacity 420ms var(--ease-out) var(--item-delay, 0ms),
+    transform 420ms var(--ease-out) var(--item-delay, 0ms);
+}
+html.js-animations [data-timeline][data-timeline].is-visible [data-timeline-item]::before {
+  opacity: 1;
+  transform: scale(1);
+}
 
 /* ---------- footer reveal ---------- */
 html.js-animations .footer-inner > *,
@@ -230,9 +364,11 @@ html.js-animations .site-footer.is-visible .footer-bottom > * { opacity: 1; tran
 
 /* ---------- desktop-only enhancements ---------- */
 @media (hover: hover) and (pointer: fine) and (min-width: 980px) {
-  html.js-animations .project-card:hover {
-    transform: translate3d(0, -5px, 0);
-    box-shadow: 0 22px 44px rgba(28, 24, 40, 0.12);
+  html.js-animations [data-tilt].is-visible.tilt-ready {
+    transition:
+      transform 140ms var(--ease-out),
+      box-shadow var(--dur-med) var(--ease-out),
+      border-color var(--dur-med) var(--ease-standard);
   }
   html.js-animations .page-hero:not(.home-hero)::after {
     content: "";
@@ -253,39 +389,63 @@ html.js-animations .site-footer.is-visible .footer-bottom > * { opacity: 1; tran
 
 /* ---------- mobile / touch: reduce or remove heavy effects ---------- */
 @media (max-width: 760px), (hover: none), (pointer: coarse) {
-  .hero-orb { display: none; }
-  .cursor-glow { display: none; }
+  .hero-orb,
+  .cursor-glow,
+  .tech-orbit { display: none; }
   html.js-animations .home-hero .home-wordmark { animation-delay: 320ms; }
-  html.js-animations [data-reveal] { transform: translate3d(0, 16px, 0); transition-duration: 520ms; }
+  html.js-animations [data-reveal] { --reveal-y: 16px; transition-duration: 520ms; }
   html.js-animations [data-reveal="left"],
-  html.js-animations [data-reveal="right"] { transform: translate3d(0, 16px, 0); }
+  html.js-animations [data-reveal="right"] { --reveal-x: 0px; --reveal-y: 16px; }
+  html.js-animations [data-reveal-group] > [data-reveal-item],
+  html.js-animations [data-timeline] > [data-timeline-item] { --reveal-y: 16px; transition-duration: 520ms; }
+  [data-timeline] { --timeline-pad: 28px; --timeline-line-x: 7px; }
 }
 
 /* ---------- reduced motion: visible, static, usable ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .scroll-progress,
+  .hero-orb,
+  .cursor-glow,
+  .tech-orbit,
+  .typing-role::after,
+  html.js-animations .page-hero:not(.home-hero)::after { display: none !important; }
+
+  body:not(.about-page) #main-content {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   html.js-animations [data-reveal],
   html.js-animations [data-reveal-group] > [data-reveal-item],
+  html.js-animations [data-timeline] > [data-timeline-item],
   html.js-animations .footer-inner > *,
   html.js-animations .footer-bottom > *,
   html.js-animations .home-hero .eyebrow,
   html.js-animations .home-hero .hero-title,
+  html.js-animations .home-hero .typing-role,
   html.js-animations .home-hero .hero-lead,
   html.js-animations .home-hero .hero-actions,
   html.js-animations .home-hero .home-hero-meta,
-  html.js-animations .home-hero .home-wordmark {
+  html.js-animations .home-hero .home-wordmark,
+  html.js-animations .tech-orbit-item {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;
     transition: none !important;
     will-change: auto !important;
   }
-  .hero-orb,
-  .cursor-glow,
-  .typing-role::after,
-  html.js-animations .page-hero:not(.home-hero)::after { display: none !important; }
+  html.js-animations [data-timeline]::before,
+  html.js-animations [data-timeline-item]::before {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  html.js-animations .project-card,
+  html.js-animations .skill-card { --lift-y: 0px !important; }
+  html.js-animations [data-tilt] { --tilt-x: 0deg !important; --tilt-y: 0deg !important; }
   .typing-role { min-height: 0; }
   html.js-animations .btn:hover,
   html.js-animations .text-link:hover,
-  html.js-animations .skill-card:hover,
   html.js-animations .project-card:hover .project-media img { transform: none !important; }
 }

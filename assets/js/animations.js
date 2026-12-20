@@ -3,10 +3,10 @@
  * ----------------------------------------
  * Dependency-free enhancements:
  * - scroll progress
- * - one-time scroll reveals
- * - staggered groups / cards
+ * - one-time scroll reveals and staggered groups
+ * - About journey timeline reveal
  * - hero typing effect
- * - desktop-only cursor glow + card tilt
+ * - desktop-only cursor glow and subtle 3D card tilt
  * Fully disabled/simplified for reduced motion and touch/mobile.
  */
 
@@ -41,25 +41,28 @@
 
   // ---------- one-time scroll reveals ----------
   const revealTargets = Array.from(document.querySelectorAll(
-    '[data-reveal], [data-reveal-group], .site-footer'
+    '[data-reveal], [data-reveal-group], [data-timeline], .site-footer'
   ));
 
   revealTargets.forEach((el) => {
-    if (el.hasAttribute('data-reveal-group')) {
-      Array.from(el.querySelectorAll('[data-reveal-item]')).forEach((item, index) => {
+    if (el.hasAttribute('data-reveal-group') || el.hasAttribute('data-timeline')) {
+      Array.from(el.querySelectorAll('[data-reveal-item], [data-timeline-item]')).forEach((item, index) => {
         item.style.setProperty('--item-delay', `${Math.min(index, 5) * 90}ms`);
       });
     }
     if (el.classList.contains('site-footer')) {
-      html.querySelectorAll('.footer-inner > *, .footer-bottom > *').forEach((item, index) => {
+      Array.from(html.querySelectorAll('.footer-inner > *, .footer-bottom > *')).forEach((item, index) => {
         item.style.setProperty('--footer-delay', `${Math.min(index, 5) * 70}ms`);
       });
     }
   });
 
+  let observer = null;
+
   function reveal(el) {
     if (el.classList.contains('is-visible')) return;
     el.classList.add('is-visible');
+    if (fineDesktop && el.hasAttribute('data-tilt')) el.classList.add('tilt-ready');
     if (observer) observer.unobserve(el);
   }
 
@@ -79,7 +82,6 @@
     requestAnimationFrame(checkReveals);
   }
 
-  let observer = null;
   if (reducedMotion) {
     revealTargets.forEach(reveal);
   } else {
@@ -107,6 +109,7 @@
       let phraseIndex = 0;
       let charIndex = 0;
       let deleting = false;
+      typing.textContent = phrases[0];
 
       const tick = () => {
         const phrase = phrases[phraseIndex];
@@ -151,4 +154,26 @@
     document.addEventListener('mouseleave', () => glow.classList.remove('is-active'));
   }
 
+  // ---------- desktop pointer tilt for project cards ----------
+  if (fineDesktop && !reducedMotion) {
+    document.querySelectorAll('[data-tilt]').forEach((card) => {
+      function resetTilt() {
+        card.style.setProperty('--tilt-x', '0deg');
+        card.style.setProperty('--tilt-y', '0deg');
+      }
+      card.addEventListener('mousemove', (event) => {
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = (event.clientX - rect.left) / rect.width - 0.5;
+        const y = (event.clientY - rect.top) / rect.height - 0.5;
+        card.style.setProperty('--tilt-y', `${(x * 5).toFixed(2)}deg`);
+        card.style.setProperty('--tilt-x', `${(-y * 5).toFixed(2)}deg`);
+      }, { passive: true });
+      card.addEventListener('mouseleave', resetTilt);
+      card.addEventListener('focusout', (event) => {
+        if (!card.contains(event.relatedTarget)) resetTilt();
+      });
+      window.addEventListener('blur', resetTilt);
+    });
+  }
 })();
