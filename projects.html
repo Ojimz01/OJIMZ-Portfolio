@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="assets/css/layout.css">
   <link rel="stylesheet" href="assets/css/components.css">
   <link rel="stylesheet" href="assets/css/pages/projects.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -72,7 +73,7 @@
 
     <section class="section" aria-labelledby="projects-list-title">
       <div class="container">
-        <div class="section-header section-header--row">
+        <div class="section-header section-header--row" data-reveal="up">
           <div>
             <p class="eyebrow">Portfolio</p>
             <h2 id="projects-list-title">Featured project</h2>
@@ -80,8 +81,8 @@
           </div>
         </div>
 
-        <div class="grid projects-grid" id="projects-grid">
-          <article class="card project-card project-card--featured" data-category="web">
+        <div class="grid projects-grid" id="projects-grid" data-reveal-group>
+          <article class="card project-card project-card--featured" data-reveal-item data-category="web">
             <div class="project-media">
               <a class="project-media-link" href="https://smarty-community-platform.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Visit Smart Community Platform live website">
                 <img src="assets/images/projects/smart-community-platform.png" alt="Screenshot of the Smart Community Platform website homepage" width="1440" height="1000" loading="lazy" decoding="async">
@@ -150,5 +151,6 @@
 
   <script src="assets/js/main.js" defer></script>
   <script src="assets/js/pages/projects.js" defer></script>
+  <script src="assets/js/animations.js" defer></script>
 </body>
 </html>

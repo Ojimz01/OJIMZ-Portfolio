@@ -1,0 +1,291 @@
+/*
+  OJIMZ Portfolio — Animation System
+  ----------------------------------------
+  Premium, restrained motion layered onto existing styles.
+  No dependencies. Respects reduced motion and touch devices.
+*/
+
+/* ---------- opt-in base (only when JS is active) ---------- */
+html.js-animations [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition:
+    opacity 720ms var(--ease-out) var(--reveal-delay, 0ms),
+    transform 720ms var(--ease-out) var(--reveal-delay, 0ms),
+    filter 720ms var(--ease-out) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+html.js-animations [data-reveal="left"] { transform: translate3d(-30px, 0, 0); }
+html.js-animations [data-reveal="right"] { transform: translate3d(30px, 0, 0); }
+html.js-animations [data-reveal="scale"] { transform: scale(0.97); }
+html.js-animations [data-reveal][data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: none;
+  will-change: auto;
+}
+html.js-animations [data-reveal-group] > [data-reveal-item] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 640ms var(--ease-out) var(--item-delay, 0ms),
+    transform 640ms var(--ease-out) var(--item-delay, 0ms);
+}
+html.js-animations [data-reveal-group][data-reveal-group].is-visible > [data-reveal-item] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ---------- scroll progress ---------- */
+.scroll-progress {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 1100;
+  width: 100%;
+  height: 3px;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-2));
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* ---------- navigation transitions ---------- */
+html.js-animations .nav-link { position: relative; }
+html.js-animations .nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 2px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-med) var(--ease-out);
+}
+html.js-animations .nav-link:hover::after,
+html.js-animations .nav-link:focus-visible::after,
+html.js-animations .nav-link.is-active::after { transform: scaleX(1); }
+html.js-animations .nav-link.is-active { color: var(--color-accent); }
+
+/* ---------- hero ---------- */
+.hero-orbs {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.hero-orb {
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  opacity: 0;
+  filter: blur(2px);
+  background:
+    radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--color-accent) 55%, transparent), transparent 68%);
+  animation: orb-float 13s var(--ease-standard) infinite alternate;
+}
+.hero-orb--one { top: 8%; right: 6%; }
+.hero-orb--two {
+  width: 180px;
+  height: 180px;
+  bottom: 10%;
+  left: 8%;
+  animation-duration: 17s;
+  animation-direction: alternate-reverse;
+  background:
+    radial-gradient(circle at 40% 40%, color-mix(in srgb, var(--color-accent-2) 60%, transparent), transparent 70%);
+}
+html.js-animations .hero-orb { opacity: 0.42; }
+@keyframes orb-float {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(24px, -28px, 0) scale(1.06); }
+}
+
+html.js-animations .home-hero .eyebrow,
+html.js-animations .home-hero .hero-title,
+html.js-animations .home-hero .hero-lead,
+html.js-animations .home-hero .hero-actions,
+html.js-animations .home-hero .home-hero-meta,
+html.js-animations .home-hero .home-wordmark {
+  opacity: 0;
+  animation: hero-intro 800ms var(--ease-out) forwards;
+}
+html.js-animations .home-hero .eyebrow { animation-delay: 80ms; }
+html.js-animations .home-hero .hero-title { animation-delay: 180ms; }
+html.js-animations .home-hero .hero-lead { animation-delay: 300ms; }
+html.js-animations .home-hero .hero-actions { animation-delay: 420ms; }
+html.js-animations .home-hero .home-hero-meta { animation-delay: 520ms; }
+html.js-animations .home-hero .home-wordmark { animation-delay: 260ms; }
+@keyframes hero-intro {
+  from { opacity: 0; transform: translate3d(0, 22px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.typing-role {
+  min-height: 1.6em;
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  letter-spacing: 0.04em;
+  color: var(--color-accent);
+}
+.typing-role::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 4px;
+  background: var(--color-accent);
+  vertical-align: -0.14em;
+  animation: caret-blink 1s steps(2, start) infinite;
+}
+@keyframes caret-blink { 50% { opacity: 0; } }
+
+/* ---------- buttons ---------- */
+html.js-animations .btn {
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-med) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard);
+}
+html.js-animations .btn:hover { transform: translate3d(0, -2px, 0); box-shadow: var(--shadow-md); }
+html.js-animations .btn:active { transform: translate3d(0, 0, 0); transition-duration: 60ms; }
+html.js-animations .text-link {
+  position: relative;
+  transition: color var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-out);
+}
+html.js-animations .text-link:hover { transform: translateX(3px); }
+
+/* ---------- project cards ---------- */
+html.js-animations .project-card,
+html.js-animations .skill-card {
+  transition:
+    transform var(--dur-med) var(--ease-out),
+    box-shadow var(--dur-med) var(--ease-out),
+    border-color var(--dur-med) var(--ease-standard);
+}
+html.js-animations .project-card:hover,
+html.js-animations .skill-card:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  box-shadow: var(--shadow-md);
+}
+html.js-animations .project-media img {
+  transition: transform 700ms var(--ease-out), filter 500ms var(--ease-out);
+}
+html.js-animations .project-card:hover .project-media img { transform: scale(1.045); }
+html.js-animations .project-card .card-actions .btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-accent);
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+  transition: opacity var(--dur-med) var(--ease-out), transform var(--dur-med) var(--ease-out);
+}
+html.js-animations .project-card .card-actions .btn { position: relative; }
+html.js-animations .project-card:hover .card-actions .btn::after { opacity: 0.5; transform: scale(1); }
+
+/* ---------- skills: no fake indicators, just honest motion ---------- */
+html.js-animations .skill-card::before { transition: background-color var(--dur-med) var(--ease-standard); }
+html.js-animations .skill-card:hover { transform: translate3d(0, -3px, 0); }
+html.js-animations .skill-card .tag {
+  transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-standard);
+}
+html.js-animations .skill-card .tag:hover { transform: translateY(-2px); border-color: var(--color-accent); }
+
+/* ---------- footer reveal ---------- */
+html.js-animations .footer-inner > *,
+html.js-animations .footer-bottom > * {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 620ms var(--ease-out) var(--footer-delay, 0ms), transform 620ms var(--ease-out) var(--footer-delay, 0ms);
+}
+html.js-animations .site-footer.is-visible .footer-inner > *,
+html.js-animations .site-footer.is-visible .footer-bottom > * { opacity: 1; transform: translate3d(0, 0, 0); }
+
+/* ---------- cursor glow (desktop only, injected by JS) ---------- */
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 999;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 70%);
+  transform: translate3d(-50%, -50%, 0);
+  transition: opacity 260ms var(--ease-out);
+  will-change: transform;
+}
+.cursor-glow.is-active { opacity: 1; }
+
+/* ---------- desktop-only enhancements ---------- */
+@media (hover: hover) and (pointer: fine) and (min-width: 980px) {
+  html.js-animations .project-card:hover {
+    transform: translate3d(0, -5px, 0);
+    box-shadow: 0 22px 44px rgba(28, 24, 40, 0.12);
+  }
+  html.js-animations .page-hero:not(.home-hero)::after {
+    content: "";
+    position: absolute;
+    inset: auto 6% 0 auto;
+    width: 180px;
+    height: 180px;
+    border: 1px solid color-mix(in srgb, var(--color-accent) 16%, transparent);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: accent-drift 16s var(--ease-standard) infinite alternate;
+  }
+  @keyframes accent-drift {
+    from { transform: translate3d(0, 0, 0) scale(1); opacity: 0.5; }
+    to { transform: translate3d(-18px, -12px, 0) scale(1.05); opacity: 0.9; }
+  }
+}
+
+/* ---------- mobile / touch: reduce or remove heavy effects ---------- */
+@media (max-width: 760px), (hover: none), (pointer: coarse) {
+  .hero-orb { display: none; }
+  .cursor-glow { display: none; }
+  html.js-animations .home-hero .home-wordmark { animation-delay: 320ms; }
+  html.js-animations [data-reveal] { transform: translate3d(0, 16px, 0); transition-duration: 520ms; }
+  html.js-animations [data-reveal="left"],
+  html.js-animations [data-reveal="right"] { transform: translate3d(0, 16px, 0); }
+}
+
+/* ---------- reduced motion: visible, static, usable ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html.js-animations [data-reveal],
+  html.js-animations [data-reveal-group] > [data-reveal-item],
+  html.js-animations .footer-inner > *,
+  html.js-animations .footer-bottom > *,
+  html.js-animations .home-hero .eyebrow,
+  html.js-animations .home-hero .hero-title,
+  html.js-animations .home-hero .hero-lead,
+  html.js-animations .home-hero .hero-actions,
+  html.js-animations .home-hero .home-hero-meta,
+  html.js-animations .home-hero .home-wordmark {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+  .hero-orb,
+  .cursor-glow,
+  .typing-role::after,
+  html.js-animations .page-hero:not(.home-hero)::after { display: none !important; }
+  .typing-role { min-height: 0; }
+  html.js-animations .btn:hover,
+  html.js-animations .text-link:hover,
+  html.js-animations .skill-card:hover,
+  html.js-animations .project-card:hover .project-media img { transform: none !important; }
+}

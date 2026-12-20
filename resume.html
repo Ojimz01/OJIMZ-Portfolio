@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="assets/css/layout.css">
   <link rel="stylesheet" href="assets/css/components.css">
   <link rel="stylesheet" href="assets/css/pages/resume.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -77,8 +78,8 @@
 
     <section class="section" aria-labelledby="resume-overview-title">
       <div class="container">
-        <div class="resume-layout">
-          <aside class="resume-sidebar card">
+        <div class="resume-layout" data-reveal-group>
+          <aside class="resume-sidebar card" data-reveal-item>
             <p class="eyebrow">Profile</p>
             <h2 id="resume-overview-title" class="resume-name">Daniel Yahaya</h2>
             <p class="resume-role">Frontend Web Developer | Aspiring Software Developer</p>
@@ -115,7 +116,7 @@
             </div>
           </aside>
 
-          <div class="resume-main">
+          <div class="resume-main" data-reveal-item>
             <article class="card resume-section">
               <p class="eyebrow">Summary</p>
               <h2 class="section-title-sm">Professional Summary</h2>
@@ -255,5 +256,6 @@
   </footer>
 
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/animations.js" defer></script>
 </body>
 </html>

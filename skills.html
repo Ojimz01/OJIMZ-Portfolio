@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="assets/css/layout.css">
   <link rel="stylesheet" href="assets/css/components.css">
   <link rel="stylesheet" href="assets/css/pages/skills.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -72,15 +73,15 @@
 
     <section class="section skills-section" aria-labelledby="skills-categories-title">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header" data-reveal="up">
           <p class="eyebrow">Skill Areas</p>
           <h2 id="skills-categories-title">What I Use</h2>
           <p class="section-lead">Here are the technologies, tools and workflows I use while building projects and continuously developing my skills.</p>
         </div>
 
         <!-- Add or remove items in these lists as skills grow. -->
-        <div class="grid grid-3 skills-grid">
-          <article class="card skill-card skill-card--frontend">
+        <div class="grid grid-3 skills-grid" data-reveal-group>
+          <article class="card skill-card skill-card--frontend" data-reveal-item>
             <p class="card-index">01 / Frontend</p>
             <h3 class="card-title">Frontend Development</h3>
             <p class="card-text">The core technologies I use to structure, style and add interactivity to web projects.</p>
@@ -91,7 +92,7 @@
             </ul>
           </article>
 
-          <article class="card skill-card skill-card--tools">
+          <article class="card skill-card skill-card--tools" data-reveal-item>
             <p class="card-index">02 / Workflow</p>
             <h3 class="card-title">Tools &amp; Workflow</h3>
             <p class="card-text">The editor, version control and tools that support how I plan, build and iterate.</p>
@@ -104,7 +105,7 @@
             </ul>
           </article>
 
-          <article class="card skill-card skill-card--learning">
+          <article class="card skill-card skill-card--learning" data-reveal-item>
             <p class="card-index">03 / Learning</p>
             <h3 class="card-title">Currently Learning</h3>
             <p class="card-text">Areas I am actively exploring and developing through hands-on practice.</p>
@@ -158,5 +159,6 @@
   </footer>
 
   <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/animations.js" defer></script>
 </body>
 </html>

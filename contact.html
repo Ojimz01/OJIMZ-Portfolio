@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="assets/css/layout.css">
   <link rel="stylesheet" href="assets/css/components.css">
   <link rel="stylesheet" href="assets/css/pages/contact.css">
+  <link rel="stylesheet" href="assets/css/animations.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -72,9 +73,9 @@
 
     <section class="section" aria-labelledby="contact-details-title">
       <div class="container">
-        <div class="contact-layout">
-          <div class="contact-info">
-            <div class="section-header">
+        <div class="contact-layout" data-reveal-group>
+          <div class="contact-info" data-reveal-item>
+            <div class="section-header" data-reveal="up">
               <p class="eyebrow">Get In Touch</p>
               <h2 id="contact-details-title">Contact details</h2>
               <p class="section-lead">Reach me directly by email or through the platforms below.</p>
@@ -133,7 +134,7 @@
             </div>
           </div>
 
-          <div class="contact-form-wrap">
+          <div class="contact-form-wrap" data-reveal-item>
             <div class="card">
               <p class="eyebrow">Message</p>
               <h2 class="section-title-sm">Send a message</h2>
@@ -212,5 +213,6 @@
 
   <script src="assets/js/main.js" defer></script>
   <script src="assets/js/pages/contact.js" defer></script>
+  <script src="assets/js/animations.js" defer></script>
 </body>
 </html>

@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="../assets/css/layout.css">
   <link rel="stylesheet" href="../assets/css/components.css">
   <link rel="stylesheet" href="../assets/css/pages/projects.css">
+  <link rel="stylesheet" href="../assets/css/animations.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to content</a>
@@ -60,10 +61,10 @@
   </header>
 
   <main id="main-content">
-    <section class="project-detail-hero" aria-labelledby="project-title">
+    <section class="project-detail-hero" data-reveal="up" aria-labelledby="project-title">
       <div class="container">
         <p class="eyebrow">Project / Web Development</p>
-        <div class="project-detail-grid">
+        <div class="project-detail-grid" data-reveal-group>
           <div>
             <h1 id="project-title" class="project-detail-title">Smart Community <span class="text-accent">Platform</span></h1>
             <p class="project-detail-lead">
@@ -107,7 +108,7 @@
     <section class="section" aria-labelledby="overview-title">
       <div class="container project-detail-layout">
         <div class="project-detail-main">
-          <div class="detail-block">
+          <div class="detail-block" data-reveal="up">
             <p class="eyebrow">Overview</p>
             <h2 id="overview-title">A marketplace for community services</h2>
             <p style="margin-bottom: 16px; color: var(--color-text-muted);">
@@ -118,7 +119,7 @@
             </p>
           </div>
 
-          <div class="detail-block">
+          <div class="detail-block" data-reveal="up">
             <p class="eyebrow">Key features</p>
             <h2>Built around a clear need</h2>
             <ul class="resume-bullets project-feature-list">
@@ -129,7 +130,7 @@
             </ul>
           </div>
 
-          <div class="detail-block">
+          <div class="detail-block" data-reveal="up">
             <p class="eyebrow">Live experience</p>
             <h2>See the project</h2>
             <p style="color: var(--color-text-muted);">
@@ -222,5 +223,6 @@
   </footer>
 
   <script src="../assets/js/main.js" defer></script>
+  <script src="../assets/js/animations.js" defer></script>
 </body>
 </html>
