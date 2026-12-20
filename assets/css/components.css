@@ -213,8 +213,9 @@
   color: var(--color-text-muted);
 }
 
-.form-status.is-success { color: var(--color-success); }
-.form-status.is-error { color: var(--color-error); }
+.form-status.is-success, .form-status.success { color: var(--color-success); }
+.form-status.is-error, .form-status.error { color: var(--color-error); }
+.form-note { margin-top: 12px; font-size: var(--text-sm); color: var(--color-text-subtle); }
 
 /* =========================
    Project cards (showcase)
