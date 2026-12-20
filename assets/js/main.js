@@ -2,6 +2,7 @@
  * OJIMZ Portfolio — Main JavaScript
  * ----------------------------------------
  * Shared behavior across all pages.
+ * - Theme toggle (light/dark, persisted)
  * - Mobile navigation toggle
  * - Close menu on link click / Escape / outside click
  * - Footer current year
@@ -9,6 +10,44 @@
 
 (() => {
   'use strict';
+
+  // -----------------------------
+  // Theme
+  // -----------------------------
+  const themeToggle = document.getElementById('theme-toggle');
+  const root = document.documentElement;
+  const storageKey = 'ojimz-theme';
+
+  function systemTheme() {
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  function applyTheme(theme, persist) {
+    const next = theme === 'dark' ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    if (themeToggle) {
+      const isDark = next === 'dark';
+      themeToggle.setAttribute('aria-pressed', String(isDark));
+      themeToggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+      themeToggle.textContent = isDark ? 'Light' : 'Dark';
+      themeToggle.title = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', next === 'dark' ? '#121018' : '#fbfbfd');
+    if (persist) {
+      try { localStorage.setItem(storageKey, next); } catch (_) { /* ignore */ }
+    }
+  }
+
+  const savedTheme = (() => { try { return localStorage.getItem(storageKey); } catch (_) { return null; } })();
+  applyTheme(savedTheme || root.getAttribute('data-theme') || systemTheme(), false);
+
+  if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+      const current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      applyTheme(current === 'dark' ? 'light' : 'dark', true);
+    });
+  }
 
   // -----------------------------
   // Mobile navigation
@@ -44,14 +83,12 @@
   if (navToggle && siteNav) {
     navToggle.addEventListener('click', toggleNav);
 
-    // Close menu when a nav link is clicked
     siteNav.querySelectorAll('a[href]').forEach((link) => {
       link.addEventListener('click', () => {
         closeNav();
       });
     });
 
-    // Close menu on Escape
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
         const wasOpen = navToggle.getAttribute('aria-expanded') === 'true';
@@ -60,24 +97,19 @@
       }
     });
 
-    // Close menu when clicking outside header/nav area
     document.addEventListener('click', (event) => {
       const isOpen = navToggle.getAttribute('aria-expanded') === 'true';
       if (!isOpen) return;
-
       const header = document.getElementById('site-header');
       if (header && !header.contains(event.target)) {
         closeNav();
       }
     });
 
-    // Reset nav state when resizing to desktop
     const desktopQuery = window.matchMedia('(min-width: 980px)');
-    desktopQuery.addEventListener('change', (e) => {
-      if (e.matches) {
-        closeNav();
-      }
-    });
+    const handleDesktop = (e) => { if (e.matches) closeNav(); };
+    if (desktopQuery.addEventListener) desktopQuery.addEventListener('change', handleDesktop);
+    else if (desktopQuery.addListener) desktopQuery.addListener(handleDesktop);
   }
 
   // -----------------------------
@@ -95,7 +127,6 @@
     link.addEventListener('click', (event) => {
       const target = document.getElementById('main-content');
       if (!target) return;
-
       event.preventDefault();
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       target.focus?.({ preventScroll: true });

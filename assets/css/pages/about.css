@@ -41,7 +41,7 @@
   right: -80px;
   width: 320px;
   height: 320px;
-  border: 1px solid rgba(183, 196, 165, 0.55);
+  border: 1px solid color-mix(in srgb, var(--color-accent-2) 55%, transparent);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -53,7 +53,7 @@
   bottom: 40px;
   width: 110px;
   height: 110px;
-  border: 1px solid rgba(166, 93, 67, 0.35);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, transparent);
   transform: rotate(18deg);
   pointer-events: none;
 }
@@ -132,7 +132,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(23, 23, 23, 0) 55%, rgba(23, 23, 23, 0.42) 100%);
+  background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.42) 100%);
   pointer-events: none;
   z-index: 1;
 }
@@ -141,7 +141,7 @@
   content: "";
   position: absolute;
   inset: 28px;
-  border: 1px solid rgba(243, 240, 233, 0.28);
+  border: 1px solid rgba(255,255,255,0.28);
   border-radius: 1px;
   pointer-events: none;
   z-index: 2;
@@ -157,8 +157,8 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-text-inverse);
-  background: rgba(23, 23, 23, 0.72);
-  border: 1px solid rgba(243, 240, 233, 0.18);
+  background: rgba(20, 18, 28, 0.72);
+  border: 1px solid rgba(255,255,255,0.18);
   border-radius: 1px;
 }
 
@@ -167,7 +167,7 @@
   gap: 16px;
   padding: 18px 20px;
   border-left: 2px solid var(--color-accent);
-  background: rgba(183, 196, 165, 0.18);
+  background: var(--color-accent-soft);
 }
 
 .about-side-note-number {
@@ -258,7 +258,7 @@
 
 .about-journey-item:hover {
   padding-left: 14px;
-  background: rgba(183, 196, 165, 0.12);
+  background: var(--color-accent-soft);
 }
 
 .about-journey-index {
@@ -310,7 +310,7 @@
   bottom: -40px;
   width: 110px;
   height: 110px;
-  border: 1px solid rgba(183, 196, 165, 0.6);
+  border: 1px solid color-mix(in srgb, var(--color-accent-2) 60%, transparent);
   border-radius: 50%;
   opacity: 0;
   transform: scale(0.8);
@@ -318,7 +318,7 @@
 }
 
 .about-interest:hover {
-  background: #f6f2e9;
+  background: var(--color-surface);
 }
 
 .about-interest:hover::after {
@@ -373,7 +373,7 @@
   font-size: 0.72rem;
   letter-spacing: 0.04em;
   color: var(--color-text-subtle);
-  border: 1px solid rgba(183, 196, 165, 0.9);
+  border: 1px solid color-mix(in srgb, var(--color-accent-2) 90%, transparent);
 }
 
 /* =========================
@@ -409,7 +409,7 @@
 .about-closing p:not(.eyebrow) {
   max-width: 680px;
   margin: 0 auto 34px;
-  color: rgba(243, 240, 233, 0.72);
+  color: rgba(248, 247, 252, 0.72);
   font-size: 1.05rem;
   line-height: 1.85;
 }

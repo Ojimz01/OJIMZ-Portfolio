@@ -58,7 +58,7 @@
 .project-detail-hero .btn-primary {
   background: var(--color-accent);
   border-color: var(--color-accent);
-  color: #fffaf6;
+  color: var(--color-text-inverse);
 }
 
 .project-detail-hero .btn-primary:hover {

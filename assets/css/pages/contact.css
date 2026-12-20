@@ -58,7 +58,7 @@
 .copy-email:hover {
   color: var(--color-accent);
   background: var(--color-accent-soft);
-  border-color: rgba(166, 93, 67, 0.42);
+  border-color: color-mix(in srgb, var(--color-accent) 42%, transparent);
 }
 
 .copy-status {
@@ -101,7 +101,7 @@
 .social-link:hover {
   color: var(--color-accent);
   background: var(--color-accent-soft);
-  border-color: rgba(166, 93, 67, 0.42);
+  border-color: color-mix(in srgb, var(--color-accent) 42%, transparent);
 }
 
 .social-icon {

@@ -63,7 +63,7 @@
   color: var(--color-text);
   background: var(--color-surface-2);
   border: 1px solid var(--color-border);
-  border-bottom-color: rgba(183, 196, 165, 0.9);
+  border-bottom-color: color-mix(in srgb, var(--color-accent-2) 90%, transparent);
   transition: color var(--dur-fast) var(--ease-standard),
               background-color var(--dur-fast) var(--ease-standard),
               border-color var(--dur-fast) var(--ease-standard);
@@ -72,7 +72,7 @@
 .skill-card .tag:hover {
   color: var(--color-accent);
   background: var(--color-accent-soft);
-  border-color: rgba(166, 93, 67, 0.42);
+  border-color: color-mix(in srgb, var(--color-accent) 42%, transparent);
 }
 
 @media (max-width: 520px) {

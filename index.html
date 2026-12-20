@@ -4,7 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="OJIMZ — Frontend Web Developer building thoughtful digital experiences. Explore projects, skills, and ways to get in touch.">
-  <title>OJIMZ | Developer Portfolio</title>
+    <meta name="theme-color" content="#fbfbfd">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://ojimz-portfolio.vercel.app/">
+  <meta property="og:title" content="OJIMZ | Frontend Web Developer">
+  <meta property="og:description" content="OJIMZ (Daniel Yahaya) - Frontend Web Developer building thoughtful, reliable web experiences. Explore projects, skills, and contact details.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ojimz-portfolio.vercel.app/">
+  <meta property="og:image" content="https://ojimz-portfolio.vercel.app/assets/images/projects/smart-community-platform.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="OJIMZ | Frontend Web Developer">
+  <meta name="twitter:description" content="OJIMZ (Daniel Yahaya) - Frontend Web Developer building thoughtful, reliable web experiences. Explore projects, skills, and contact details.">
+  <meta name="twitter:image" content="https://ojimz-portfolio.vercel.app/assets/images/projects/smart-community-platform.png">
+<title>OJIMZ | Developer Portfolio</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,11 +37,14 @@
         <span class="brand-name">OJIMZ</span>
       </a>
 
-      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
-        <span class="nav-toggle-bar"></span>
-        <span class="nav-toggle-bar"></span>
-        <span class="nav-toggle-bar"></span>
-      </button>
+      <div class="nav-actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">Theme</button>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+          <span class="nav-toggle-bar"></span>
+          <span class="nav-toggle-bar"></span>
+          <span class="nav-toggle-bar"></span>
+        </button>
+      </div>
 
       <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
         <ul class="nav-list">
