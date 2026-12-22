@@ -248,6 +248,13 @@ html.js-animations .skill-card:focus-within {
   border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
   box-shadow: var(--shadow-md);
 }
+html.js-animations .project-card:hover,
+html.js-animations .project-card:focus-within {
+  box-shadow:
+    0 18px 38px color-mix(in srgb, var(--color-text) 10%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--color-accent) 18%, transparent),
+    0 0 26px color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
 html.js-animations .project-media img {
   transition: transform 700ms var(--ease-out), filter 500ms var(--ease-out);
 }
@@ -267,15 +274,21 @@ html.js-animations .project-card .card-actions .btn::after {
 html.js-animations .project-card:hover .card-actions .btn::after,
 html.js-animations .project-card:focus-within .card-actions .btn::after { opacity: 0.5; transform: scale(1); }
 
+html.js-animations .project-card,
 html.js-animations [data-tilt] { transform-style: preserve-3d; }
-html.js-animations [data-reveal][data-reveal].is-visible[data-tilt],
-html.js-animations [data-reveal-group][data-reveal-group].is-visible > [data-reveal-item][data-tilt] {
-  transform:
-    perspective(900px)
-    rotateX(var(--tilt-x, 0deg))
-    rotateY(var(--tilt-y, 0deg))
-    translate3d(var(--reveal-x, 0px), calc(var(--reveal-y, 0px) + var(--lift-y, 0px)), 0)
-    scale(var(--reveal-scale, 1));
+
+@media (hover: hover) and (pointer: fine) {
+  html.js-animations [data-reveal][data-reveal].is-visible.project-card,
+  html.js-animations [data-reveal][data-reveal].is-visible[data-tilt],
+  html.js-animations [data-reveal-group][data-reveal-group].is-visible > [data-reveal-item].project-card,
+  html.js-animations [data-reveal-group][data-reveal-group].is-visible > [data-reveal-item][data-tilt] {
+    transform:
+      perspective(900px)
+      rotateX(var(--tilt-x, 0deg))
+      rotateY(var(--tilt-y, 0deg))
+      translate3d(var(--reveal-x, 0px), calc(var(--reveal-y, 0px) + var(--lift-y, 0px)), 0)
+      scale(var(--reveal-scale, 1));
+  }
 }
 
 /* Skills: no invented proficiency indicators — just honest motion. */
@@ -362,14 +375,19 @@ html.js-animations .site-footer.is-visible .footer-bottom > * { opacity: 1; tran
 }
 .cursor-glow.is-active { opacity: 1; }
 
-/* ---------- desktop-only enhancements ---------- */
-@media (hover: hover) and (pointer: fine) and (min-width: 980px) {
+/* ---------- pointer-only tilt response ---------- */
+@media (hover: hover) and (pointer: fine) {
+  html.js-animations .project-card.is-visible.tilt-ready,
   html.js-animations [data-tilt].is-visible.tilt-ready {
     transition:
       transform 140ms var(--ease-out),
       box-shadow var(--dur-med) var(--ease-out),
       border-color var(--dur-med) var(--ease-standard);
   }
+}
+
+/* ---------- desktop-only enhancements ---------- */
+@media (hover: hover) and (pointer: fine) and (min-width: 980px) {
   html.js-animations .page-hero:not(.home-hero)::after {
     content: "";
     position: absolute;
@@ -443,6 +461,7 @@ html.js-animations .site-footer.is-visible .footer-bottom > * { opacity: 1; tran
   }
   html.js-animations .project-card,
   html.js-animations .skill-card { --lift-y: 0px !important; }
+  html.js-animations .project-card,
   html.js-animations [data-tilt] { --tilt-x: 0deg !important; --tilt-y: 0deg !important; }
   .typing-role { min-height: 0; }
   html.js-animations .btn:hover,

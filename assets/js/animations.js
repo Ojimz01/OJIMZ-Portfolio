@@ -16,6 +16,7 @@
   const html = document.documentElement;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fineDesktop = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 980px)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   if (!reducedMotion) html.classList.add('js-animations');
 
@@ -59,10 +60,20 @@
 
   let observer = null;
 
+  function markTiltReady(scope) {
+    if (!finePointer) return;
+    const cards = [];
+    if (scope.matches && scope.matches('.project-card, [data-tilt]')) cards.push(scope);
+    if (scope.querySelectorAll) {
+      Array.from(scope.querySelectorAll('.project-card, [data-tilt]')).forEach((card) => cards.push(card));
+    }
+    Array.from(new Set(cards)).forEach((card) => card.classList.add('tilt-ready'));
+  }
+
   function reveal(el) {
     if (el.classList.contains('is-visible')) return;
     el.classList.add('is-visible');
-    if (fineDesktop && el.hasAttribute('data-tilt')) el.classList.add('tilt-ready');
+    markTiltReady(el);
     if (observer) observer.unobserve(el);
   }
 
@@ -154,9 +165,13 @@
     document.addEventListener('mouseleave', () => glow.classList.remove('is-active'));
   }
 
-  // ---------- desktop pointer tilt for project cards ----------
-  if (fineDesktop && !reducedMotion) {
-    document.querySelectorAll('[data-tilt]').forEach((card) => {
+  // ---------- pointer-following tilt for every project card ----------
+  if (finePointer && !reducedMotion) {
+    document.querySelectorAll('.project-card, [data-tilt]').forEach((card) => {
+      if (card.__ojimzTiltBound) return;
+      card.__ojimzTiltBound = true;
+      if (card.classList.contains('is-visible')) card.classList.add('tilt-ready');
+
       function resetTilt() {
         card.style.setProperty('--tilt-x', '0deg');
         card.style.setProperty('--tilt-y', '0deg');
