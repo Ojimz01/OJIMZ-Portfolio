@@ -8,7 +8,7 @@ Personal developer portfolio for **Daniel Yahaya (OJIMZ)** — a frontend web de
 
 ## Overview
 
-This is a multi-page static portfolio built with **HTML5, CSS3, and vanilla JavaScript**. It presents OJIMZ’s profile, skills, featured project, resume, and contact information with a warm editorial visual style.
+This is a multi-page static portfolio built with **HTML5, CSS3, and vanilla JavaScript**. It presents OJIMZ’s profile, skills, featured projects, resume, and contact information with a warm editorial visual style.
 
 ## Pages
 
@@ -20,12 +20,24 @@ This is a multi-page static portfolio built with **HTML5, CSS3, and vanilla Java
 - `resume.html` — CV / Resume
 - `contact.html` — Contact
 
-## Featured Project
+## Featured Projects
 
 **Smart Community Platform** — a community services marketplace web project connecting people with community service providers.
 
 - Live site: https://smarty-community-platform.vercel.app/
 - Source code: https://github.com/Ojimz01/Smarty-community-Platform
+
+**PAGEFORGE** — a full-stack visual content management system.
+
+- Live site: https://pageforge-kappa.vercel.app/
+- Source code: https://github.com/Ojimz01/PAGEFORGE
+
+**Skycast** — a weather application for current conditions and five-day forecasts across Nigerian states and locations worldwide.
+
+- Live site: https://skycast-ojimz.vercel.app/
+- Source code: https://github.com/Ojimz01/Skycast
+- Technologies: HTML, CSS, JavaScript, Open-Meteo Weather API, Open-Meteo Geocoding API
+- Dashboard screenshot: `assets/images/projects/skycast-dashboard.png`
 
 ## Project Structure
 
