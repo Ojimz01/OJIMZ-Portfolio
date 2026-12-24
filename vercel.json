@@ -1,0 +1,18 @@
+{
+  "headers": [
+    {
+      "source": "/assets/docs/Daniel-Yahaya-CV.pdf",
+      "headers": [
+        { "key": "Content-Disposition", "value": "inline; filename=\"Daniel-Yahaya-CV.pdf\"" },
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/assets/docs/OJIMZ-Resume.pdf",
+      "destination": "/assets/docs/Daniel-Yahaya-CV.pdf",
+      "permanent": true
+    }
+  ]
+}

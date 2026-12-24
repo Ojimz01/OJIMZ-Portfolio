@@ -87,5 +87,6 @@ The site is deployed on Vercel from this GitHub repository.
 ## Notes
 
 - The contact form opens the visitor’s email app with a pre-filled message draft (mailto). It does not send messages automatically from the website.
-- The resume page includes a CV request button. A downloadable PDF can be added at `assets/docs/OJIMZ-Resume.pdf` when a final CV file is available.
+- The resume page’s **Download CV (PDF)** button serves `assets/docs/Daniel-Yahaya-CV.pdf`, a two-page A4 CV with selectable text, clickable links and page numbering. Old links to `assets/docs/OJIMZ-Resume.pdf` redirect to the current CV.
+- `assets/docs/generate_cv.py` is the dependency-free source generator for the PDF. After editing CV content in that script, regenerate and verify the PDF with `python assets/docs/generate_cv.py` and commit both the script and the updated PDF so the download always stays current.
 - The portfolio uses real, verified information only.
