@@ -6,6 +6,33 @@
         { "key": "Content-Disposition", "value": "inline; filename=\"Daniel-Yahaya-CV.pdf\"" },
         { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]
+    },
+    {
+      "source": "/admin/analytics",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, max-age=0" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "no-referrer" }
+      ]
+    },
+    {
+      "source": "/admin/analytics.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, max-age=0" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "no-referrer" }
+      ]
+    },
+    {
+      "source": "/admin/login.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, max-age=0" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "no-referrer" }
+      ]
     }
   ],
   "redirects": [
@@ -13,6 +40,12 @@
       "source": "/assets/docs/OJIMZ-Resume.pdf",
       "destination": "/assets/docs/Daniel-Yahaya-CV.pdf",
       "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/admin/analytics",
+      "destination": "/admin/analytics.html"
     }
   ]
 }

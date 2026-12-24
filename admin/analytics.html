@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Visitor Analytics | OJIMZ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to analytics</a>
+  <header class="admin-header">
+    <div class="container admin-header-inner">
+      <a class="admin-brand" href="../index.html">
+        <span class="mark">OJIMZ</span>
+        <span class="tag">Analytics</span>
+      </a>
+      <div class="admin-header-actions">
+        <span class="status-dot" id="status-indicator">Checking session</span>
+        <a class="btn btn-sm" href="../index.html">View portfolio</a>
+        <button class="btn btn-sm" type="button" id="logout-btn">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard-main" id="main-content">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <p class="eyebrow">Private dashboard</p>
+          <h1>Visitor analytics</h1>
+          <p id="range-summary">Loading visitor data…</p>
+        </div>
+      </div>
+
+      <div class="toolbar" aria-label="Date range controls">
+        <div class="presets" role="group" aria-label="Quick date ranges">
+          <button class="preset" type="button" data-days="7" aria-pressed="false">7 days</button>
+          <button class="preset" type="button" data-days="30" aria-pressed="true">30 days</button>
+          <button class="preset" type="button" data-days="90" aria-pressed="false">90 days</button>
+          <button class="preset" type="button" data-days="365" aria-pressed="false">12 months</button>
+        </div>
+        <div class="date-inputs">
+          <label>From <input type="date" id="from-date"></label>
+          <label>To <input type="date" id="to-date"></label>
+          <button class="btn btn-sm" type="button" id="apply-range">Apply</button>
+        </div>
+        <span class="toolbar-spacer"></span>
+        <button class="btn btn-sm" type="button" id="refresh-btn">Refresh</button>
+      </div>
+
+      <div class="alert" id="status-alert" role="status" aria-live="polite" hidden></div>
+
+      <section class="kpi-grid" id="kpi-grid" aria-label="Key metrics" aria-busy="true"></section>
+
+      <section class="grid-2" aria-label="Traffic trends">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Traffic trends</h2>
+              <p class="card-sub" id="trend-subtitle">Daily visits, unique visitors and active engagement</p>
+            </div>
+            <div class="segmented" role="group" aria-label="Trend interval">
+              <button type="button" data-granularity="daily" aria-pressed="true">Daily</button>
+              <button type="button" data-granularity="weekly" aria-pressed="false">Weekly</button>
+              <button type="button" data-granularity="monthly" aria-pressed="false">Monthly</button>
+            </div>
+          </div>
+          <div class="chart-wrap" id="trend-chart"></div>
+          <div class="chart-legend">
+            <span class="legend-key"><span class="legend-swatch"></span> Visits (sessions)</span>
+            <span class="legend-key"><span class="legend-swatch secondary"></span> Unique visitors</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Engagement trend</h2>
+              <p class="card-sub">Estimated active time in minutes per day</p>
+            </div>
+          </div>
+          <div class="chart-wrap" id="engagement-chart"></div>
+          <div class="chart-legend">
+            <span class="legend-key"><span class="legend-swatch"></span> Active engagement</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid-3" aria-label="Audience breakdowns">
+        <div class="card">
+          <div class="card-head"><div><h2>Countries</h2><p class="card-sub">Coarse geo from edge headers</p></div></div>
+          <div class="rows" id="countries"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Cities</h2><p class="card-sub">Coarse city, no precise location</p></div></div>
+          <div class="rows" id="cities"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Devices</h2><p class="card-sub">Broad viewport / UA category</p></div></div>
+          <div class="rows" id="devices"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Browsers</h2><p class="card-sub">Browser family only</p></div></div>
+          <div class="rows" id="browsers"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Traffic sources</h2><p class="card-sub">Direct, search, social, referral</p></div></div>
+          <div class="rows" id="sources"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Referring sites</h2><p class="card-sub">Hostname only, no URLs</p></div></div>
+          <div class="rows" id="referrers"></div>
+        </div>
+      </section>
+
+      <section class="grid-3" aria-label="Content performance">
+        <div class="card">
+          <div class="card-head"><div><h2>Pages</h2><p class="card-sub">Page views by path</p></div></div>
+          <div class="rows" id="pages"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Sections</h2><p class="card-sub">Sections seen on screen</p></div></div>
+          <div class="rows" id="sections"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Interactions</h2><p class="card-sub">CV, contact, social, navigation</p></div></div>
+          <div class="rows" id="interactions"></div>
+        </div>
+      </section>
+
+      <section class="grid-2" aria-label="Project performance">
+        <div class="card">
+          <div class="card-head"><div><h2>Projects</h2><p class="card-sub">Card views and clicks</p></div></div>
+          <div class="rows" id="projects"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h2>Privacy &amp; measurement</h2><p class="card-sub">How these numbers are produced</p></div></div>
+          <p class="empty-note" style="line-height:1.7;">
+            Visitors are counted using an anonymous random browser identifier hashed server-side with a secret.
+            No IP addresses, user-agent strings, form inputs or personal details are stored, and no fingerprinting is used.
+            <br><br>
+            <strong>Active engagement</strong> excludes hidden tabs and periods of more than 30 seconds without activity.
+            <strong>Total duration</strong> is the wall-clock span between a session's start and its last signal, capped server-side.
+            Returning visitors are anonymously recognised across sessions; refreshes and quick internal navigation reuse the same session.
+          </p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="recent-title">
+        <div class="card-head">
+          <div>
+            <h2 id="recent-title">Recent sessions</h2>
+            <p class="card-sub">Coarse, non-identifying session summaries (latest 25 in range)</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Started (UTC)</th>
+                <th>Visitor</th>
+                <th>Geo</th>
+                <th>Device / Browser</th>
+                <th>Source</th>
+                <th>Landing</th>
+                <th>Active / Total</th>
+                <th>Returning</th>
+                <th>End</th>
+              </tr>
+            </thead>
+            <tbody id="recent-sessions"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="dashboard-foot">
+        <span>OJIMZ Portfolio — Private visitor analytics</span>
+        <span id="generated-at"></span>
+      </footer>
+    </div>
+  </main>
+
+  <script src="analytics.js" defer></script>
+</body>
+</html>

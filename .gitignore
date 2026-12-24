@@ -1,0 +1,9 @@
+# Local secrets and environment overrides — never commit
+.env
+.env.local
+.env.*.local
+
+# Local tooling / OS files
+.DS_Store
+Thumbs.db
+*.log

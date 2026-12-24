@@ -61,7 +61,7 @@
   </header>
 
   <main id="main-content">
-    <section class="page-hero home-hero" aria-labelledby="home-title">
+    <section class="page-hero home-hero" data-analytics-section="home-hero" aria-labelledby="home-title">
       <div class="hero-orbs" aria-hidden="true"><span class="hero-orb hero-orb--one"></span><span class="hero-orb hero-orb--two"></span></div>
       <div class="container home-hero-grid">
         <div class="home-hero-copy">
@@ -99,7 +99,7 @@
       </div>
     </section>
 
-    <section class="section" aria-labelledby="featured-project-title">
+    <section class="section" data-analytics-section="featured-project" aria-labelledby="featured-project-title">
       <div class="container">
         <div class="section-header section-header--row" data-reveal="up">
           <div>
@@ -110,7 +110,7 @@
           <a class="text-link" href="projects.html">View all projects</a>
         </div>
 
-        <article class="card project-card project-card--featured home-featured-project" data-reveal="scale" data-tilt>
+        <article class="card project-card project-card--featured home-featured-project" data-reveal="scale" data-tilt data-analytics-project="Smart Community Platform">
           <div class="project-media">
             <a class="project-media-link" href="projects/smart-community-platform.html" aria-label="View Smart Community Platform project details">
               <img src="assets/images/projects/smart-community-platform.png" alt="Screenshot of the Smart Community Platform website homepage" width="1440" height="1000" loading="lazy" decoding="async">
@@ -140,7 +140,7 @@
       </div>
     </section>
 
-    <section class="section section--alt" aria-labelledby="home-overview-title">
+    <section class="section section--alt" data-analytics-section="home-overview" aria-labelledby="home-overview-title">
       <div class="container">
         <div class="section-header" data-reveal="up">
           <p class="eyebrow">At a Glance</p>
@@ -211,5 +211,6 @@
   <script src="assets/js/main.js" defer></script>
   <script src="assets/js/pages/home.js" defer></script>
   <script src="assets/js/animations.js" defer></script>
+  <script src="assets/js/analytics.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Admin sign in | OJIMZ Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <a class="skip-link" href="#login-form">Skip to sign in</a>
+  <header class="admin-header">
+    <div class="container admin-header-inner">
+      <a class="admin-brand" href="../index.html">
+        <span class="mark">OJIMZ</span>
+        <span class="tag">Private</span>
+      </a>
+      <a class="muted" href="../index.html" style="font-size:0.84rem;">Back to portfolio</a>
+    </div>
+  </header>
+
+  <main class="login-main" id="main-content">
+    <section class="login-card" aria-labelledby="login-title">
+      <p class="eyebrow">Visitor Analytics</p>
+      <h1 id="login-title">Admin sign in</h1>
+      <p>Enter the server-side admin password to view privacy-conscious visitor analytics for OJIMZ Portfolio.</p>
+
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="password">Admin password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required minlength="1" placeholder="Enter password">
+        </div>
+        <button class="btn btn-primary" type="submit" id="submit-btn">Sign in</button>
+        <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="login-foot">
+        Sessions are signed with an HttpOnly, SameSite=Strict cookie and expire after 12 hours.
+        No visitor IP addresses or personal data are stored.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+      const form = document.getElementById('login-form');
+      const input = document.getElementById('password');
+      const message = document.getElementById('form-message');
+      const button = document.getElementById('submit-btn');
+      const rawNext = new URLSearchParams(location.search).get('next') || '/admin/analytics';
+      const next = /^\/admin\/analytics\/?$/.test(rawNext) ? rawNext : '/admin/analytics';
+
+      function setMessage(text, info = false) {
+        message.textContent = text;
+        message.classList.toggle('is-info', info);
+      }
+
+      fetch('/api/admin/session', { headers: { 'X-Ojimz-Admin': '1' }, credentials: 'same-origin' })
+        .then((r) => r.ok ? r.json() : null)
+        .then((data) => {
+          if (data && data.authenticated) location.replace(next);
+          else if (data && data.configured === false) setMessage('Analytics authentication is not configured on this deployment yet.', true);
+        })
+        .catch(() => {});
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!input.value) {
+          setMessage('Enter the admin password.');
+          input.focus();
+          return;
+        }
+        button.disabled = true;
+        setMessage('Signing in…', true);
+        try {
+          const res = await fetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Ojimz-Admin': '1' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ password: input.value }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            setMessage(data.error || 'Unable to sign in.');
+            input.select();
+            return;
+          }
+          location.replace(next);
+        } catch (_) {
+          setMessage('Network error. Please try again.');
+        } finally {
+          button.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
