@@ -242,4 +242,10 @@ function ev_target(body, fallback) {
   return body.event && typeof body.event.target === 'string' ? body.event.target : fallback;
 }
 
-module.exports = { handleCollect, clampDelta, contextFromRequest, finalizeAbandonedSessions };
+// Vercel requires the module itself to be the callable handler.
+// Attach helpers as properties so tests and aggregate.js can still import them.
+module.exports = handleCollect;
+module.exports.handleCollect = handleCollect;
+module.exports.clampDelta = clampDelta;
+module.exports.contextFromRequest = contextFromRequest;
+module.exports.finalizeAbandonedSessions = finalizeAbandonedSessions;
