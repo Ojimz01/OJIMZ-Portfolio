@@ -11,9 +11,15 @@ const { finalizeAbandonedSessions } = require('../analytics/collect');
 function parseDateRange(from, to) {
   const today = new Date().toISOString().slice(0, 10);
   const shift = (days) => new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
-  const dateRe = /^\d{4}-\d{2}-\d{2}$/;
-  let start = typeof from === 'string' && dateRe.test(from) ? from : shift(29);
-  let end = typeof to === 'string' && dateRe.test(to) ? to : today;
+  const validDate = (value, fallback) => {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return fallback;
+    const parsed = new Date(`${value}T00:00:00.000Z`);
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
+      ? value
+      : fallback;
+  };
+  let start = validDate(from, shift(29));
+  let end = validDate(to, today);
   if (start > end) [start, end] = [end, start];
   const spanDays = (Date.parse(end + 'T00:00:00Z') - Date.parse(start + 'T00:00:00Z')) / 86400000 + 1;
   if (spanDays > 366) start = new Date(Date.parse(end + 'T00:00:00Z') - 365 * 86400000).toISOString().slice(0, 10);
@@ -52,7 +58,8 @@ async function getOverview(rangeInput = {}) {
     ),
     sql(
       `SELECT COUNT(DISTINCT visitor_id)::int AS active_visitors
-       FROM analytics_sessions WHERE last_seen_at > now() - interval '2 minutes'`
+       FROM analytics_sessions
+       WHERE ended_at IS NULL AND last_seen_at > now() - interval '2 minutes'`
     ),
     sql(
       `SELECT to_char(started_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day,

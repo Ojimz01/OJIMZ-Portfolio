@@ -94,4 +94,18 @@ function sameOrigin(req) {
   }
 }
 
-module.exports = { json, readJson, headerString, clientHash, sameOrigin, baseHeaders };
+/** Stricter admin-mutation origin check: requires a browser Origin header. */
+function sameOriginStrict(req) {
+  const origin = headerString(req, 'origin');
+  if (!origin) return false;
+  return sameOrigin(req);
+}
+
+function safeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+}
+
+module.exports = { json, readJson, headerString, clientHash, sameOrigin, sameOriginStrict, safeEqual, baseHeaders };

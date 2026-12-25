@@ -13,15 +13,17 @@ changing code so work continues from the current state instead of starting over.
 
 ## Current Status (end of this session)
 
-- CV, premium animations, and privacy-conscious visitor analytics are implemented and live.
+- CV and restrained animations are live. The analytics implementation is deployed, but
+  production analytics and admin authentication are not configured yet (verified during
+  the continuation review below).
 - The last polish pass in this session adds: scroll-aware header state, magnetic primary
   buttons, smooth animated mobile menu with staggered items, single window blur handler
   for tilt reset, and complete `data-analytics-project` attribution on all three
   project cards in `projects.html`.
 - `README.md` project structure and notes are refreshed; this `DEVELOPMENT_LOG.md` is
   added as the handover record.
-- **Outstanding manual step:** analytics environment variables must be set in the existing
-  Vercel project before live analytics and `/admin/analytics` can work (see below).
+- **Outstanding manual step:** configure the analytics/admin environment variables in
+  the existing Vercel project and create the administrator account (see below).
 
 ## Completed Features
 
@@ -68,8 +70,12 @@ changing code so work continues from the current state instead of starting over.
   - `api/analytics/collect.js` — validates origin, method, identifiers and deltas;
     HMAC-SHA256 daily-salted IP rate limits; server-side time classification
   - `api/analytics/overview.js` — protected aggregate dashboard data
-  - `api/admin/login.js`, `logout.js`, `session.js` — scrypt/plain password verification,
-    HMAC-SHA256 `HttpOnly; SameSite=Strict; Secure` admin cookie (12h TTL)
+  - `api/admin/setup.js`, `setup-status.js`, `login.js`, `logout.js`, `session.js`,
+    `password.js` — one-time account setup, scrypt password hashes, rate limits,
+    session-bound CSRF checks, logout revocation and password changes
+  - Admin sessions are stored/revoked in Postgres and represented by an HMAC-SHA256
+    `HttpOnly; SameSite=Strict; Secure` cookie (12h TTL); no password/hash is embedded
+    in the frontend or required as a Vercel environment variable
   - `api/_lib/` — shared `db.js`, `auth.js`, `admin-token.js`, `classify.js`,
     `aggregate.js`, `http.js`; `ensureSchema()` splits multi-statement DDL because
     prepared statements reject multi-statement queries
@@ -99,20 +105,25 @@ changing code so work continues from the current state instead of starting over.
 
 ## Tests Performed
 
-- `node --test tests/analytics.test.js` — 7/7 passing (classification, delta clamping,
-  signed cookies, scrypt verification, date ranges, collect validation, session lifecycle).
-- `node --check` syntax validation on all JavaScript files (15 files).
-- Local internal link check across 9 tracked HTML pages: 0 broken local references.
-- Headless Chrome viewport check across 8 pages × 390/768/1024/1440px (32 checks):
-  0 horizontal overflow, 0 broken images, 0 JS errors.
-- Reduced-motion CSS and mobile menu open/close smoke checks.
+- `node --test tests/analytics.test.js` — 12/12 passing after the continuation fixes
+  (classification, delta limits, auth/setup/password/logout, date ranges, session
+  lifecycle and database-failure responses).
+- `node --check` syntax validation on all 24 JavaScript files.
+- `git diff --check` — passed; Git reported existing LF/CRLF normalization warnings only.
+- Local browser check across 7 public pages × 390/768/1024/1440px (28 checks):
+  all pages returned 200, with no horizontal overflow, loaded-image failures or page
+  JavaScript errors. Local analytics collection was stubbed for this UI-only check.
+- Internal page/CV links all returned 200; mobile navigation, contact form required-field
+  feedback and reduced-motion rendering were checked. First-time setup query tokens are
+  removed from browser history after prefill.
+- CV PDF exists (18,399 bytes; `%PDF-` signature); live CV route returned 200.
 - Real Neon integration test against branch `ojimz-analytics`, database `analytics`:
   schema creation, collect and overview verified, test rows deleted afterwards.
 - Local admin UI smoke test with stubbed APIs: KPIs, charts and tables rendered with no errors.
-- Live checks: CV PDF 200 and byte-identical; old CV 308; `/admin/analytics` →
-  307 `/admin/login.html?next=%2Fadmin%2Fanalytics`; collect GET 405; valid POST 503
-  `{"ok":false,"error":"Analytics unavailable"}` when env vars are unset; all 7 public
-  pages include `assets/js/analytics.js`.
+- Live checks: portfolio and CV returned 200; `/admin/analytics` redirects to the login
+  page while unauthenticated; collect GET returned 405; `/api/admin/session` reports
+  `configured:false`; overview returned 503. All three featured project sites returned
+  200. Production analytics/auth therefore remain unavailable until configuration.
 
 ## Commit & Deployment History (recent)
 
@@ -125,8 +136,9 @@ changing code so work continues from the current state instead of starting over.
 
 ## Outstanding Tasks / Required Manual Configuration
 
-**Analytics is deployed but inactive until the following environment variables are set in
-the existing Vercel project (`Settings → Environment Variables`, Production):**
+**Production `/api/admin/session` currently reports `configured:false`. Set the following
+server-only variables in the existing Vercel project (`Settings → Environment Variables`,
+Production) before first-time admin setup and analytics can work:**
 
 1. `ANALYTICS_DATABASE_URL` — pooled Neon Lakebase Postgres connection string for the
    `analytics` database, e.g. `postgresql://USER:PASSWORD@HOST/analytics?sslmode=require`.
@@ -134,16 +146,36 @@ the existing Vercel project (`Settings → Environment Variables`, Production):*
    `shiny-pond-72256614`, region `aws-eu-central-1`.
 2. `ANALYTICS_SESSION_SECRET` — at least 32 random characters (used for HMAC cookies,
    anonymous IDs, session IDs and daily-salted rate-limit keys).
-3. `ANALYTICS_ADMIN_PASSWORD_HASH` — scrypt hash of your chosen admin password:
+3. `ANALYTICS_SETUP_TOKEN` — at least 32 random characters; used once to authorize
+   administrator setup. Choose your own email, username and strong password on the setup
+   form at `/admin/login.html?setup=YOUR_SETUP_TOKEN`.
 
-```bash
-node -e "const c=require('crypto');const p=process.argv[1];const s=c.randomBytes(16);const h=c.scryptSync(p,s,32,{N:16384,r:8,p:1});console.log('scrypt$16384$8$1$'+s.toString('hex')+'$'+h.toString('hex'))" 'YOUR_PASSWORD'
-```
-
-After setting these, redeploy the existing Vercel project (or trigger a redeploy), then
-verify `/admin/login.html` login, `/admin/analytics` and `/api/analytics/overview`.
+After setting these, redeploy the existing Vercel project, complete one-time setup, then
+remove `ANALYTICS_SETUP_TOKEN` and redeploy again. Verify login, logout, password changes,
+`/admin/analytics` and `/api/analytics/overview`. Passwords are hashed with scrypt in the
+server function; do not generate or store a password hash in frontend code or Vercel env.
 `.env.local` is git-ignored and contains local-only test values; never commit it.
 There is no Vercel CLI/token in this environment, so these must be set in the Vercel dashboard.
+
+## Continuation Review — 2026-12-25
+
+- Confirmed the repository is `Ojimz01/OJIMZ-Portfolio`, branch `main`, tracking
+  `origin/main`. The incoming worktree contained pre-existing edits to admin/auth/analytics
+  files and untracked setup routes; those were read and preserved. `.env.local` is ignored,
+  was not opened, and is not included in changes.
+- Completed the in-progress database-backed admin auth flow with reliability fixes:
+  DB failures now return explicit unavailable responses instead of being reported as an
+  unauthenticated session or a false setup-ready state; failed logout/rate-limit checks
+  are surfaced. Dashboard active counts exclude ended sessions, invalid calendar dates
+  fall back to the supported default range, and setup tokens are removed from the URL
+  after prefill. Removed the contact form's duplicate status element ID.
+- Local unit tests, syntax checks and responsive UI checks pass as listed above. The
+  static preview does not execute Vercel functions; analytics collection was stubbed only
+  for browser layout checks, while auth/analytics behavior is covered by the unit tests.
+- Production URL remains https://ojimz-portfolio.vercel.app/. Public site, CV and featured
+  project links respond successfully, but analytics/admin cannot operate until the owner
+  configures the three Vercel variables and performs the one-time setup. No production
+  secrets or credentials were accessed or changed.
 
 ## Recommended Next Improvements
 

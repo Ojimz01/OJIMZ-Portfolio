@@ -15,6 +15,8 @@ if (!globalThis.btoa) globalThis.btoa = (s) => Buffer.from(s, 'binary').toString
 
 process.env.ANALYTICS_SESSION_SECRET = 'test-secret-with-at-least-32-characters-long';
 process.env.ANALYTICS_COOKIE_SECURE = 'true';
+process.env.ANALYTICS_DATABASE_URL = 'postgresql://user:pass@localhost/analytics?sslmode=require';
+process.env.ANALYTICS_SETUP_TOKEN = 'test-setup-token-with-at-least-32-characters';
 
 const db = require('../api/_lib/db');
 const classify = require('../api/_lib/classify');
@@ -28,12 +30,72 @@ function createFakeDb() {
   const sessions = new Map();
   const events = [];
   const rateLimits = new Map();
+  const adminAccounts = new Map();
+  const adminSessions = new Map();
   let now = Date.now() - 15000; // deterministic timeline within the 15s resume window
   const setNow = (ms) => { now = ms; };
 
   const sql = async (query, params = []) => {
     const q = query.replace(/\s+/g, ' ').trim();
     if (/^CREATE |^DROP /.test(q)) return [];
+
+    // --- admin account & session store ---
+    if (q === 'SELECT id FROM admin_accounts WHERE id = 1') {
+      return adminAccounts.has(1) ? [{ id: 1 }] : [];
+    }
+    if (q.startsWith('SELECT id, email, username, password_hash, credential_version FROM admin_accounts')) {
+      return adminAccounts.has(1) ? [adminAccounts.get(1)] : [];
+    }
+    if (q.startsWith('INSERT INTO admin_accounts')) {
+      if (adminAccounts.has(1)) return [];
+      const row = {
+        id: 1, email: params[0], username: params[1],
+        password_hash: params[2], credential_version: 1,
+      };
+      adminAccounts.set(1, row);
+      return [{ ...row }];
+    }
+    if (q.startsWith('UPDATE admin_accounts SET password_hash')) {
+      const row = adminAccounts.get(1);
+      if (!row) return [];
+      row.password_hash = params[1];
+      row.credential_version += 1;
+      return [{ credential_version: row.credential_version }];
+    }
+    if (q.startsWith('INSERT INTO admin_sessions')) {
+      const [sid, accountId, ver, ttlSeconds] = params;
+      adminSessions.set(sid, {
+        sid, account_id: accountId, credential_version: ver,
+        created_at: now, expires_at: now + Number(ttlSeconds) * 1000, revoked_at: null,
+      });
+      return [];
+    }
+    if (q.startsWith('SELECT s.sid, s.account_id')) {
+      const row = adminSessions.get(params[0]);
+      if (!row || row.revoked_at || row.expires_at <= now) return [];
+      const acct = adminAccounts.get(row.account_id);
+      if (!acct) return [];
+      return [{
+        sid: row.sid, account_id: row.account_id, credential_version: row.credential_version,
+        email: acct.email, username: acct.username, current_version: acct.credential_version,
+      }];
+    }
+    if (q.startsWith('UPDATE admin_sessions SET revoked_at = now()') && q.includes('sid <> $2')) {
+      for (const row of adminSessions.values()) {
+        if (row.account_id === params[0] && row.sid !== params[1]) row.revoked_at = now;
+      }
+      return [];
+    }
+    if (q.startsWith('UPDATE admin_sessions SET revoked_at = now()')) {
+      const row = adminSessions.get(params[0]);
+      if (row) row.revoked_at = now;
+      return [];
+    }
+    if (q.startsWith('UPDATE admin_sessions SET credential_version')) {
+      const row = adminSessions.get(params[0]);
+      if (row) row.credential_version = params[1];
+      return [];
+    }
 
     if (q.startsWith('INSERT INTO analytics_rate_limits')) {
       const [key, seconds] = params;
@@ -134,7 +196,12 @@ function createFakeDb() {
       }];
     }
     if (q.includes('COUNT(DISTINCT visitor_id)::int AS active_visitors')) {
-      return [{ active_visitors: 1 }];
+      assert.match(q, /ended_at IS NULL/);
+      return [{
+        active_visitors: [...sessions.values()]
+          .filter((session) => !session.ended_at && now - session.last_seen_at < 120000)
+          .length,
+      }];
     }
     if (q.includes('COUNT(*)::int AS total_visitors') && !q.includes('FROM analytics_sessions WHERE')) {
       return [{ total_visitors: sessions.size, unique_visitors: visitors.size }];
@@ -173,14 +240,23 @@ function createFakeDb() {
     sessions,
     events,
     rateLimits,
+    adminAccounts,
+    adminSessions,
     install() {
+      rateLimits.clear();
       db.ensureSchema = async () => {};
       db.sql = sql;
-      db.checkRateLimit = async (key, maxHits) => {
+      db.checkRateLimit = async (key, maxHits, windowSeconds) => {
         const row = rateLimits.get(key);
-        return !row || row.hits <= maxHits;
+        const hits = row && now - row.windowStart < windowSeconds * 1000 ? row.hits + 1 : 1;
+        rateLimits.set(key, { windowStart: now, hits });
+        return hits <= maxHits;
       };
-      for (const rel of ['../api/analytics/collect', '../api/_lib/aggregate', '../api/analytics/overview']) {
+      for (const rel of [
+        '../api/analytics/collect', '../api/_lib/aggregate', '../api/analytics/overview',
+        '../api/admin/setup', '../api/admin/setup-status', '../api/admin/login',
+        '../api/admin/session', '../api/admin/logout', '../api/admin/password',
+      ]) {
         delete require.cache[require.resolve(rel)];
       }
     },
@@ -251,13 +327,20 @@ test('signed admin cookies verify and reject tampering or expiry', async () => {
   assert.match(cookie, /Max-Age=43200/);
 });
 
-test('scrypt password verification uses constant-time comparison', async () => {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const hash = crypto.scryptSync('CorrectHorse123!', Buffer.from(salt, 'hex'), 32, { N: 16384, r: 8, p: 1 }).toString('hex');
-  process.env.ANALYTICS_ADMIN_PASSWORD_HASH = `scrypt$16384$8$1$${salt}$${hash}`;
-  assert.equal(await auth.verifyPassword('CorrectHorse123!'), true);
-  assert.equal(await auth.verifyPassword('WrongHorse123!'), false);
-  delete process.env.ANALYTICS_ADMIN_PASSWORD_HASH;
+test('scrypt password hashing and strong-password validation', async () => {
+  const hash = await auth.hashPassword('CorrectHorse123!');
+  assert.match(hash, /^scrypt\$16384\$8\$1\$[a-f0-9]{32}\$[a-f0-9]{64}$/);
+  assert.equal(await auth.verifyPasswordHash('CorrectHorse123!', hash), true);
+  assert.equal(await auth.verifyPasswordHash('WrongHorse123!', hash), false);
+  assert.equal(await auth.verifyPasswordHash('CorrectHorse123!', 'invalid-hash'), false);
+  assert.equal(auth.validatePasswordStrength('short1!A', 'daniel@example.com') !== null, true);
+  assert.equal(auth.validatePasswordStrength('alllowercase123!', 'daniel@example.com') !== null, true);
+  assert.equal(auth.validatePasswordStrength('Password123!', 'daniel@example.com') !== null, true);
+  assert.equal(auth.validatePasswordStrength('daniel@example.com-9A!', 'daniel@example.com') !== null, true);
+  assert.equal(auth.validatePasswordStrength('Violet-Harbor-92!q', 'daniel@example.com'), null);
+  assert.deepEqual(auth.normalizeIdentifier('  Daniel@Example.com '), { kind: 'email', value: 'daniel@example.com' });
+  assert.deepEqual(auth.normalizeIdentifier('  Ojimz_01 '), { kind: 'username', value: 'ojimz_01' });
+  assert.equal(auth.normalizeIdentifier('bad user!'), null);
 });
 
 test('date range parser clamps to 366 days and sorts inverted bounds', () => {
@@ -266,6 +349,9 @@ test('date range parser clamps to 366 days and sorts inverted bounds', () => {
   const long = parseDateRange('2020-01-01', '2026-12-24');
   const days = (Date.parse(long.to + 'T00:00:00Z') - Date.parse(long.from + 'T00:00:00Z')) / 86400000 + 1;
   assert.ok(days <= 366);
+  const invalid = parseDateRange('2026-02-30', '2026-02-31');
+  assert.equal(invalid.to, new Date().toISOString().slice(0, 10));
+  assert.equal(invalid.from, new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10));
 });
 
 // ---------- collect & overview handlers ----------
@@ -358,15 +444,39 @@ test('session lifecycle: returning detection, engagement vs duration, refresh-sa
   await collect.handleCollect(makeReq({ body: { type: 'session_start', anonId, path: '/contact.html' } }), second);
   assert.equal(second.body.returning, true);
 
-  // Overview endpoint enforces CSRF header and real signed admin cookie
+  // Overview endpoint enforces CSRF header and a real DB-backed admin session
   const unauth = makeRes();
   await overviewHandler(makeReq({ method: 'GET', body: undefined }), unauth);
   assert.equal(unauth.statusCode, 403);
-  const adminToken = await token.signAdminToken();
+
+  const setup = require('../api/admin/setup');
+  const created = makeRes();
+  await setup(makeReq({
+    headers: { host: 'ojimz-portfolio.vercel.app', origin: 'https://ojimz-portfolio.vercel.app', 'x-ojimz-admin': '1' },
+    body: {
+      setupToken: process.env.ANALYTICS_SETUP_TOKEN,
+      email: 'daniel@ojimz.dev', username: 'ojimz',
+      password: 'Violet-Harbor-92!q', confirmPassword: 'Violet-Harbor-92!q',
+    },
+  }), created);
+  assert.equal(created.statusCode, 200, JSON.stringify(created.body));
+  const adminCookie = created.headers['set-cookie'].split(';')[0];
+
+  const noCsrf = makeRes();
+  await overviewHandler(makeReq({
+    method: 'GET',
+    headers: { host: 'ojimz-portfolio.vercel.app', cookie: adminCookie, 'x-ojimz-admin': '1' },
+    query: { from: '2020-01-01', to: '2030-01-01' },
+  }), noCsrf);
+  assert.equal(noCsrf.statusCode, 401);
+
   const data = makeRes();
   await overviewHandler(makeReq({
     method: 'GET',
-    headers: { host: 'ojimz-portfolio.vercel.app', cookie: `ojimz_admin=${adminToken}`, 'x-ojimz-admin': '1' },
+    headers: {
+      host: 'ojimz-portfolio.vercel.app', cookie: adminCookie,
+      'x-ojimz-admin': '1', 'x-ojimz-csrf': created.body.csrfToken,
+    },
     query: { from: '2020-01-01', to: '2030-01-01' },
   }), data);
   assert.equal(data.statusCode, 200, JSON.stringify(data.body));
@@ -375,4 +485,231 @@ test('session lifecycle: returning detection, engagement vs duration, refresh-sa
   assert.equal(data.body.kpis.returningVisitors >= 1, true);
   assert.ok(Array.isArray(data.body.trends.daily) && data.body.trends.daily.length > 0);
   assert.equal(data.body.recentSessions.length, 2);
+});
+
+// ---------- complete admin authentication ----------
+async function setupAdmin(fake, overrides = {}) {
+  const setup = require('../api/admin/setup');
+  const res = makeRes();
+  await setup(makeReq({
+    headers: { host: 'ojimz-portfolio.vercel.app', origin: 'https://ojimz-portfolio.vercel.app', 'x-ojimz-admin': '1' },
+    body: {
+      setupToken: process.env.ANALYTICS_SETUP_TOKEN,
+      email: 'daniel@ojimz.dev',
+      username: 'ojimz',
+      password: 'Violet-Harbor-92!q',
+      confirmPassword: 'Violet-Harbor-92!q',
+      ...overrides,
+    },
+  }), res);
+  return res;
+}
+
+function adminHeaders(cookie, csrfToken) {
+  return {
+    host: 'ojimz-portfolio.vercel.app',
+    origin: 'https://ojimz-portfolio.vercel.app',
+    cookie,
+    'x-ojimz-admin': '1',
+    'x-ojimz-csrf': csrfToken,
+  };
+}
+
+test('first-time setup requires server token, validates input and disables itself permanently', async () => {
+  const fake = createFakeDb();
+  fake.install();
+  const status = require('../api/admin/setup-status');
+  const before = makeRes();
+  await status(makeReq({ method: 'GET' }), before);
+  assert.equal(before.body.needsSetup, true);
+  assert.equal(before.body.setupAllowed, true);
+
+  const badToken = await setupAdmin(fake, { setupToken: 'wrong-token-not-valid-at-all-32chars' });
+  assert.equal(badToken.statusCode, 403);
+  const weak = await setupAdmin(fake, { password: 'weakpass', confirmPassword: 'weakpass' });
+  assert.equal(weak.statusCode, 400);
+  const badEmail = await setupAdmin(fake, { email: 'not-an-email' });
+  assert.equal(badEmail.statusCode, 400);
+  const badUser = await setupAdmin(fake, { username: 'x!' });
+  assert.equal(badUser.statusCode, 400);
+  const mismatch = await setupAdmin(fake, { confirmPassword: 'Different-92!q' });
+  assert.equal(mismatch.statusCode, 400);
+  assert.equal(fake.adminAccounts.size, 0);
+
+  fake.install(); // reset rate-limit bucket after negative-input checks
+  const created = await setupAdmin(fake);
+  assert.equal(created.statusCode, 200, JSON.stringify(created.body));
+  assert.equal(fake.adminAccounts.size, 1);
+  assert.equal(fake.adminSessions.size, 1);
+  assert.match(created.headers['set-cookie'], /HttpOnly/);
+  assert.match(created.headers['set-cookie'], /SameSite=Strict/);
+  assert.match(created.headers['set-cookie'], /Secure/);
+
+  const after = makeRes();
+  await status(makeReq({ method: 'GET' }), after);
+  assert.equal(after.body.needsSetup, false);
+  assert.equal(after.body.setupAllowed, false);
+  const second = await setupAdmin(fake);
+  assert.equal(second.statusCode, 409);
+});
+
+test('admin readiness endpoints surface database failures', async () => {
+  const fake = createFakeDb();
+  fake.install();
+  const originalEnsureSchema = db.ensureSchema;
+  db.ensureSchema = async () => { throw new Error('database unavailable'); };
+
+  try {
+    const sessionRes = makeRes();
+    await require('../api/admin/session')(
+      makeReq({ method: 'GET', headers: { host: 'ojimz-portfolio.vercel.app', 'x-ojimz-admin': '1' } }),
+      sessionRes
+    );
+    assert.equal(sessionRes.statusCode, 503);
+    assert.match(sessionRes.body.error, /Unable to verify/);
+
+    const setupStatusRes = makeRes();
+    await require('../api/admin/setup-status')(makeReq({ method: 'GET' }), setupStatusRes);
+    assert.equal(setupStatusRes.statusCode, 503);
+    assert.match(setupStatusRes.body.error, /Unable to check/);
+  } finally {
+    db.ensureSchema = originalEnsureSchema;
+  }
+});
+
+test('login accepts email or username, rejects wrong password and rate-limits brute force', async () => {
+  const fake = createFakeDb();
+  fake.install();
+  await setupAdmin(fake);
+  const login = require('../api/admin/login');
+  const headers = { host: 'ojimz-portfolio.vercel.app', origin: 'https://ojimz-portfolio.vercel.app', 'x-ojimz-admin': '1' };
+
+  const badOrigin = makeRes();
+  await login(makeReq({ headers: { ...headers, origin: 'https://evil.example' }, body: { identifier: 'ojimz', password: 'Violet-Harbor-92!q' } }), badOrigin);
+  assert.equal(badOrigin.statusCode, 403);
+
+  const wrong = makeRes();
+  await login(makeReq({ headers, body: { identifier: 'ojimz', password: 'Wrong-Harbor-92!q' } }), wrong);
+  assert.equal(wrong.statusCode, 401);
+
+  const unknown = makeRes();
+  await login(makeReq({ headers, body: { identifier: 'someone@else.dev', password: 'Violet-Harbor-92!q' } }), unknown);
+  assert.equal(unknown.statusCode, 401);
+
+  const byEmail = makeRes();
+  await login(makeReq({ headers, body: { identifier: 'DANIEL@OJIMZ.DEV', password: 'Violet-Harbor-92!q' } }), byEmail);
+  assert.equal(byEmail.statusCode, 200, JSON.stringify(byEmail.body));
+  assert.equal(byEmail.body.identity.username, 'ojimz');
+  assert.ok(byEmail.body.csrfToken);
+
+  const byUsername = makeRes();
+  await login(makeReq({ headers, body: { identifier: 'OJIMZ', password: 'Violet-Harbor-92!q' } }), byUsername);
+  assert.equal(byUsername.statusCode, 200);
+
+  // 5th failed attempt against the account triggers identifier rate limit
+  for (let i = 0; i < 3; i++) {
+    const r = makeRes();
+    await login(makeReq({ headers, body: { identifier: 'ojimz', password: 'Nope-Harbor-92!q' } }), r);
+    assert.equal(r.statusCode, 401);
+  }
+  const limited = makeRes();
+  await login(makeReq({ headers, body: { identifier: 'ojimz', password: 'Violet-Harbor-92!q' } }), limited);
+  assert.equal(limited.statusCode, 429);
+});
+
+test('logout revokes session; password change invalidates other sessions and reissues cookie', async () => {
+  const fake = createFakeDb();
+  fake.install();
+  const created = await setupAdmin(fake);
+  const cookieA = created.headers['set-cookie'].split(';')[0];
+  const csrfA = created.body.csrfToken;
+
+  const login = require('../api/admin/login');
+  const otherLogin = makeRes();
+  await login(makeReq({
+    headers: { host: 'ojimz-portfolio.vercel.app', origin: 'https://ojimz-portfolio.vercel.app', 'x-ojimz-admin': '1' },
+    body: { identifier: 'ojimz', password: 'Violet-Harbor-92!q' },
+  }), otherLogin);
+  const cookieB = otherLogin.headers['set-cookie'].split(';')[0];
+  const csrfB = otherLogin.body.csrfToken;
+
+  const session = require('../api/admin/session');
+  const sessionRes = makeRes();
+  await session(makeReq({ method: 'GET', headers: adminHeaders(cookieA, csrfA) }), sessionRes);
+  assert.equal(sessionRes.body.authenticated, true);
+  assert.equal(sessionRes.body.needsSetup, false);
+  assert.deepEqual(sessionRes.body.identity, { email: 'daniel@ojimz.dev', username: 'ojimz' });
+
+  // Missing/bad CSRF on logout is rejected
+  const logout = require('../api/admin/logout');
+  const badLogout = makeRes();
+  await logout(makeReq({ headers: { ...adminHeaders(cookieA, csrfA), 'x-ojimz-csrf': 'wrong' } }), badLogout);
+  assert.equal(badLogout.statusCode, 403);
+  assert.equal(fake.adminSessions.size, 2);
+
+  // Password change: wrong current password, weak new password, then success
+  const password = require('../api/admin/password');
+  const badCurrent = makeRes();
+  await password(makeReq({ headers: adminHeaders(cookieA, csrfA), body: { currentPassword: 'Wrong-Harbor-92!q', newPassword: 'Amber-Ridge-47!z' } }), badCurrent);
+  assert.equal(badCurrent.statusCode, 401);
+  const weakNew = makeRes();
+  await password(makeReq({ headers: adminHeaders(cookieA, csrfA), body: { currentPassword: 'Violet-Harbor-92!q', newPassword: 'short1!A' } }), weakNew);
+  assert.equal(weakNew.statusCode, 400);
+
+  const changed = makeRes();
+  await password(makeReq({ headers: adminHeaders(cookieA, csrfA), body: { currentPassword: 'Violet-Harbor-92!q', newPassword: 'Amber-Ridge-47!z', confirmPassword: 'Amber-Ridge-47!z' } }), changed);
+  assert.equal(changed.statusCode, 200, JSON.stringify(changed.body));
+  const newCookieA = changed.headers['set-cookie'].split(';')[0];
+  assert.notEqual(newCookieA, cookieA);
+
+  // Session B was invalidated by password change
+  const oldSessionB = makeRes();
+  await session(makeReq({ method: 'GET', headers: adminHeaders(cookieB, csrfB) }), oldSessionB);
+  assert.equal(oldSessionB.body.authenticated, false);
+
+  // Old password no longer works; new password does
+  const oldLogin = makeRes();
+  await login(makeReq({
+    headers: { host: 'ojimz-portfolio.vercel.app', origin: 'https://ojimz-portfolio.vercel.app', 'x-ojimz-admin': '1' },
+    body: { identifier: 'ojimz', password: 'Violet-Harbor-92!q' },
+  }), oldLogin);
+  assert.equal(oldLogin.statusCode, 401);
+  const newLogin = makeRes();
+  await login(makeReq({
+    headers: { host: 'ojimz-portfolio.vercel.app', origin: 'https://ojimz-portfolio.vercel.app', 'x-ojimz-admin': '1' },
+    body: { identifier: 'daniel@ojimz.dev', password: 'Amber-Ridge-47!z' },
+  }), newLogin);
+  assert.equal(newLogin.statusCode, 200);
+
+  // Logout revokes the current session
+  const okLogout = makeRes();
+  await logout(makeReq({ headers: adminHeaders(newCookieA, changed.body.csrfToken) }), okLogout);
+  assert.equal(okLogout.statusCode, 200);
+  assert.match(okLogout.headers['set-cookie'], /Max-Age=0/);
+  const afterLogout = makeRes();
+  await session(makeReq({ method: 'GET', headers: adminHeaders(newCookieA, changed.body.csrfToken) }), afterLogout);
+  assert.equal(afterLogout.body.authenticated, false);
+  const overviewAfterLogout = makeRes();
+  await require('../api/analytics/overview')(
+    makeReq({ method: 'GET', headers: adminHeaders(newCookieA, changed.body.csrfToken) }),
+    overviewAfterLogout
+  );
+  assert.equal(overviewAfterLogout.statusCode, 401);
+});
+
+test('expired session cookie is rejected even when signature is valid', async () => {
+  const fake = createFakeDb();
+  fake.install();
+  const sid = 'session-id-long-enough-123456';
+  fake.adminSessions.set(sid, {
+    sid, account_id: 1, credential_version: 1,
+    created_at: Date.now() - 13 * 3600 * 1000,
+    expires_at: Date.now() - 3600 * 1000,
+    revoked_at: null,
+  });
+  const expired = await token.signAdminToken(Date.now() - 13 * 3600 * 1000, token.SESSION_TTL_SECONDS, { sid, ver: 1 });
+  const session = require('../api/admin/session');
+  const res = makeRes();
+  await session(makeReq({ method: 'GET', headers: adminHeaders(`ojimz_admin=${expired}`, 'any') }), res);
+  assert.equal(res.body.authenticated, false);
 });

@@ -1,8 +1,10 @@
 /**
  * Vercel Routing Middleware — guards the private analytics dashboard route.
  * Framework-agnostic (no Next.js import) using Web Crypto + standard Response.
- * Verifies the same HMAC-SHA256 signed cookie issued by /api/admin/login.
- * API endpoints independently enforce authorization (defense in depth).
+ * Verifies the HMAC-SHA256 signed cookie issued by /api/admin/setup or /login.
+ * API endpoints additionally enforce DB-backed session revocation and CSRF
+ * validation (defense in depth), so logout and password changes take effect
+ * across all sessions.
  */
 const COOKIE_NAME = 'ojimz_admin';
 const ADMIN_SUBJECT = 'ojimz-portfolio-admin';
@@ -31,7 +33,10 @@ async function verifyAdminToken(token, secret) {
     const ok = await crypto.subtle.verify('HMAC', key, b64urlDecode(sig), new TextEncoder().encode(payload));
     if (!ok) return false;
     const data = JSON.parse(new TextDecoder().decode(b64urlDecode(payload)));
-    return data.sub === ADMIN_SUBJECT && Number(data.exp) > Date.now() / 1000;
+    return data.sub === ADMIN_SUBJECT &&
+      typeof data.sid === 'string' && data.sid.length >= 16 &&
+      Number.isInteger(data.ver) &&
+      Number(data.exp) > Date.now() / 1000;
   } catch (_) {
     return false;
   }

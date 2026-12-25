@@ -11,178 +11,271 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="admin.css">
 </head>
-<body>
+<body class="dashboard-page">
   <a class="skip-link" href="#main-content">Skip to analytics</a>
-  <header class="admin-header">
-    <div class="container admin-header-inner">
+
+  <aside class="sidebar" id="admin-sidebar" aria-label="Admin navigation">
+    <div class="sidebar-brand">
       <a class="admin-brand" href="../index.html">
         <span class="mark">OJIMZ</span>
         <span class="tag">Analytics</span>
       </a>
-      <div class="admin-header-actions">
-        <span class="status-dot" id="status-indicator">Checking session</span>
-        <a class="btn btn-sm" href="../index.html">View portfolio</a>
-        <button class="btn btn-sm" type="button" id="logout-btn">Sign out</button>
-      </div>
+      <button class="sidebar-close" type="button" id="sidebar-close" aria-label="Close navigation">&times;</button>
     </div>
-  </header>
 
-  <main class="dashboard-main" id="main-content">
-    <div class="container">
-      <div class="page-head">
-        <div>
-          <p class="eyebrow">Private dashboard</p>
-          <h1>Visitor analytics</h1>
-          <p id="range-summary">Loading visitor data…</p>
-        </div>
+    <div class="sidebar-body">
+      <p class="sidebar-label">Sections</p>
+      <nav class="sidebar-nav" aria-label="Dashboard sections">
+        <a href="#overview" data-nav="overview" class="is-active" aria-current="true"><span class="nav-index">01</span> Overview</a>
+        <a href="#traffic" data-nav="traffic"><span class="nav-index">02</span> Traffic</a>
+        <a href="#audience" data-nav="audience"><span class="nav-index">03</span> Audience</a>
+        <a href="#content" data-nav="content"><span class="nav-index">04</span> Content</a>
+        <a href="#sessions" data-nav="sessions"><span class="nav-index">05</span> Sessions</a>
+      </nav>
+
+      <div class="sidebar-rule"></div>
+      <p class="sidebar-label">Privacy posture</p>
+      <p class="sidebar-note">Anonymous counts, coarse categories, server-side aggregation. No raw IPs, no fingerprinting.</p>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="account-card">
+        <span class="sidebar-label">Administrator</span>
+        <strong id="account-identity" class="account-name">Checking session…</strong>
+        <span id="account-handle" class="account-handle mono muted"></span>
       </div>
+      <div class="sidebar-actions">
+        <button class="btn btn-sm btn-block" type="button" id="password-btn">Change password</button>
+        <button class="btn btn-sm btn-block" type="button" id="logout-btn">Sign out</button>
+      </div>
+      <a class="sidebar-portfolio" href="../index.html">&larr; View portfolio</a>
+    </div>
+  </aside>
+  <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
 
-      <div class="toolbar" aria-label="Date range controls">
-        <div class="presets" role="group" aria-label="Quick date ranges">
-          <button class="preset" type="button" data-days="7" aria-pressed="false">7 days</button>
-          <button class="preset" type="button" data-days="30" aria-pressed="true">30 days</button>
-          <button class="preset" type="button" data-days="90" aria-pressed="false">90 days</button>
-          <button class="preset" type="button" data-days="365" aria-pressed="false">12 months</button>
-        </div>
-        <div class="date-inputs">
-          <label>From <input type="date" id="from-date"></label>
-          <label>To <input type="date" id="to-date"></label>
-          <button class="btn btn-sm" type="button" id="apply-range">Apply</button>
-        </div>
-        <span class="toolbar-spacer"></span>
+  <div class="dashboard-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" type="button" id="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="admin-sidebar">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="breadcrumb"><span>OJIMZ</span><span class="crumb-sep">/</span><strong>Analytics</strong></div>
+        <span class="status-dot" id="status-indicator">Checking session</span>
+      </div>
+      <div class="topbar-right">
         <button class="btn btn-sm" type="button" id="refresh-btn">Refresh</button>
       </div>
+    </header>
 
-      <div class="alert" id="status-alert" role="status" aria-live="polite" hidden></div>
-
-      <section class="kpi-grid" id="kpi-grid" aria-label="Key metrics" aria-busy="true"></section>
-
-      <section class="grid-2" aria-label="Traffic trends">
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h2>Traffic trends</h2>
-              <p class="card-sub" id="trend-subtitle">Daily visits, unique visitors and active engagement</p>
-            </div>
-            <div class="segmented" role="group" aria-label="Trend interval">
-              <button type="button" data-granularity="daily" aria-pressed="true">Daily</button>
-              <button type="button" data-granularity="weekly" aria-pressed="false">Weekly</button>
-              <button type="button" data-granularity="monthly" aria-pressed="false">Monthly</button>
-            </div>
-          </div>
-          <div class="chart-wrap" id="trend-chart"></div>
-          <div class="chart-legend">
-            <span class="legend-key"><span class="legend-swatch"></span> Visits (sessions)</span>
-            <span class="legend-key"><span class="legend-swatch secondary"></span> Unique visitors</span>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h2>Engagement trend</h2>
-              <p class="card-sub">Estimated active time in minutes per day</p>
-            </div>
-          </div>
-          <div class="chart-wrap" id="engagement-chart"></div>
-          <div class="chart-legend">
-            <span class="legend-key"><span class="legend-swatch"></span> Active engagement</span>
-          </div>
-        </div>
-      </section>
-
-      <section class="grid-3" aria-label="Audience breakdowns">
-        <div class="card">
-          <div class="card-head"><div><h2>Countries</h2><p class="card-sub">Coarse geo from edge headers</p></div></div>
-          <div class="rows" id="countries"></div>
-        </div>
-        <div class="card">
-          <div class="card-head"><div><h2>Cities</h2><p class="card-sub">Coarse city, no precise location</p></div></div>
-          <div class="rows" id="cities"></div>
-        </div>
-        <div class="card">
-          <div class="card-head"><div><h2>Devices</h2><p class="card-sub">Broad viewport / UA category</p></div></div>
-          <div class="rows" id="devices"></div>
-        </div>
-        <div class="card">
-          <div class="card-head"><div><h2>Browsers</h2><p class="card-sub">Browser family only</p></div></div>
-          <div class="rows" id="browsers"></div>
-        </div>
-        <div class="card">
-          <div class="card-head"><div><h2>Traffic sources</h2><p class="card-sub">Direct, search, social, referral</p></div></div>
-          <div class="rows" id="sources"></div>
-        </div>
-        <div class="card">
-          <div class="card-head"><div><h2>Referring sites</h2><p class="card-sub">Hostname only, no URLs</p></div></div>
-          <div class="rows" id="referrers"></div>
-        </div>
-      </section>
-
-      <section class="grid-3" aria-label="Content performance">
-        <div class="card">
-          <div class="card-head"><div><h2>Pages</h2><p class="card-sub">Page views by path</p></div></div>
-          <div class="rows" id="pages"></div>
-        </div>
-        <div class="card">
-          <div class="card-head"><div><h2>Sections</h2><p class="card-sub">Sections seen on screen</p></div></div>
-          <div class="rows" id="sections"></div>
-        </div>
-        <div class="card">
-          <div class="card-head"><div><h2>Interactions</h2><p class="card-sub">CV, contact, social, navigation</p></div></div>
-          <div class="rows" id="interactions"></div>
-        </div>
-      </section>
-
-      <section class="grid-2" aria-label="Project performance">
-        <div class="card">
-          <div class="card-head"><div><h2>Projects</h2><p class="card-sub">Card views and clicks</p></div></div>
-          <div class="rows" id="projects"></div>
-        </div>
-        <div class="card">
-          <div class="card-head"><div><h2>Privacy &amp; measurement</h2><p class="card-sub">How these numbers are produced</p></div></div>
-          <p class="empty-note" style="line-height:1.7;">
-            Visitors are counted using an anonymous random browser identifier hashed server-side with a secret.
-            No IP addresses, user-agent strings, form inputs or personal details are stored, and no fingerprinting is used.
-            <br><br>
-            <strong>Active engagement</strong> excludes hidden tabs and periods of more than 30 seconds without activity.
-            <strong>Total duration</strong> is the wall-clock span between a session's start and its last signal, capped server-side.
-            Returning visitors are anonymously recognised across sessions; refreshes and quick internal navigation reuse the same session.
-          </p>
-        </div>
-      </section>
-
-      <section class="card" aria-labelledby="recent-title">
-        <div class="card-head">
+    <main class="dashboard-main" id="main-content">
+      <div class="dashboard-inner">
+        <div class="page-head">
           <div>
-            <h2 id="recent-title">Recent sessions</h2>
-            <p class="card-sub">Coarse, non-identifying session summaries (latest 25 in range)</p>
+            <p class="eyebrow">Private dashboard</p>
+            <h1>Visitor analytics</h1>
+            <p id="range-summary">Loading visitor data…</p>
           </div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Started (UTC)</th>
-                <th>Visitor</th>
-                <th>Geo</th>
-                <th>Device / Browser</th>
-                <th>Source</th>
-                <th>Landing</th>
-                <th>Active / Total</th>
-                <th>Returning</th>
-                <th>End</th>
-              </tr>
-            </thead>
-            <tbody id="recent-sessions"></tbody>
-          </table>
-        </div>
-      </section>
 
-      <footer class="dashboard-foot">
-        <span>OJIMZ Portfolio — Private visitor analytics</span>
-        <span id="generated-at"></span>
-      </footer>
-    </div>
-  </main>
+        <div class="toolbar" aria-label="Date range controls">
+          <div class="presets" role="group" aria-label="Quick date ranges">
+            <button class="preset" type="button" data-days="7" aria-pressed="false">7 days</button>
+            <button class="preset" type="button" data-days="30" aria-pressed="true">30 days</button>
+            <button class="preset" type="button" data-days="90" aria-pressed="false">90 days</button>
+            <button class="preset" type="button" data-days="365" aria-pressed="false">12 months</button>
+          </div>
+          <div class="date-inputs">
+            <label>From <input type="date" id="from-date"></label>
+            <label>To <input type="date" id="to-date"></label>
+            <button class="btn btn-sm" type="button" id="apply-range">Apply</button>
+          </div>
+        </div>
+
+        <div class="alert" id="status-alert" role="status" aria-live="polite" hidden></div>
+
+        <section class="anchor-section" id="overview" aria-labelledby="overview-title">
+          <div class="section-head"><h2 id="overview-title">Overview</h2><span>Key measurements for the selected range</span></div>
+          <div class="kpi-grid" id="kpi-grid" aria-label="Key metrics" aria-busy="true"></div>
+        </section>
+
+        <section class="anchor-section" id="traffic" aria-labelledby="traffic-title">
+          <div class="section-head"><h2 id="traffic-title">Traffic</h2><span>Visits, unique readers and active time</span></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Traffic trends</h3>
+                  <p class="card-sub" id="trend-subtitle">Daily visits, unique visitors and active engagement</p>
+                </div>
+                <div class="segmented" role="group" aria-label="Trend interval">
+                  <button type="button" data-granularity="daily" aria-pressed="true">Daily</button>
+                  <button type="button" data-granularity="weekly" aria-pressed="false">Weekly</button>
+                  <button type="button" data-granularity="monthly" aria-pressed="false">Monthly</button>
+                </div>
+              </div>
+              <div class="chart-wrap" id="trend-chart"></div>
+              <div class="chart-legend">
+                <span class="legend-key"><span class="legend-swatch"></span> Visits (sessions)</span>
+                <span class="legend-key"><span class="legend-swatch secondary"></span> Unique visitors</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h3>Engagement trend</h3>
+                  <p class="card-sub">Estimated active time in minutes per interval</p>
+                </div>
+              </div>
+              <div class="chart-wrap" id="engagement-chart"></div>
+              <div class="chart-legend">
+                <span class="legend-key"><span class="legend-swatch"></span> Active engagement</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="anchor-section" id="audience" aria-labelledby="audience-title">
+          <div class="section-head"><h2 id="audience-title">Audience</h2><span>Coarse, non-identifying categories</span></div>
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-head"><div><h3>Countries</h3><p class="card-sub">Coarse geo from edge headers</p></div></div>
+              <div class="rows" id="countries"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>Cities</h3><p class="card-sub">Coarse city, no precise location</p></div></div>
+              <div class="rows" id="cities"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>Devices</h3><p class="card-sub">Broad viewport / UA category</p></div></div>
+              <div class="rows" id="devices"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>Browsers</h3><p class="card-sub">Browser family only</p></div></div>
+              <div class="rows" id="browsers"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>Traffic sources</h3><p class="card-sub">Direct, search, social, referral</p></div></div>
+              <div class="rows" id="sources"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>Referring sites</h3><p class="card-sub">Hostname only, no URLs</p></div></div>
+              <div class="rows" id="referrers"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="anchor-section" id="content" aria-labelledby="content-title">
+          <div class="section-head"><h2 id="content-title">Content</h2><span>Pages, sections, interactions and projects</span></div>
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-head"><div><h3>Pages</h3><p class="card-sub">Page views by path</p></div></div>
+              <div class="rows" id="pages"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>Sections</h3><p class="card-sub">Sections seen on screen</p></div></div>
+              <div class="rows" id="sections"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>Interactions</h3><p class="card-sub">CV, contact, social, navigation</p></div></div>
+              <div class="rows" id="interactions"></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><div><h3>Projects</h3><p class="card-sub">Card views and clicks</p></div></div>
+              <div class="rows" id="projects"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>Privacy &amp; measurement</h3><p class="card-sub">How these numbers are produced</p></div></div>
+              <p class="empty-note" style="line-height:1.7;">
+                Visitors are counted using an anonymous random browser identifier hashed server-side with a secret.
+                No IP addresses, user-agent strings, form inputs or personal details are stored, and no fingerprinting is used.
+                <br><br>
+                <strong>Active engagement</strong> excludes hidden tabs and periods of more than 30 seconds without activity.
+                <strong>Total duration</strong> is the wall-clock span between a session's start and its last signal, capped server-side.
+                Returning visitors are anonymously recognised across sessions; refreshes and quick internal navigation reuse the same session.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="anchor-section" id="sessions" aria-labelledby="recent-title">
+          <div class="section-head"><h2 id="recent-title">Recent sessions</h2><span>Latest 25 anonymous summaries in range</span></div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Started (UTC)</th>
+                    <th>Visitor</th>
+                    <th>Geo</th>
+                    <th>Device / Browser</th>
+                    <th>Source</th>
+                    <th>Landing</th>
+                    <th>Active / Total</th>
+                    <th>Returning</th>
+                    <th>End</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-sessions"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <footer class="dashboard-foot">
+          <span>OJIMZ Portfolio — Private visitor analytics</span>
+          <span id="generated-at"></span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="modal" id="password-dialog" aria-labelledby="password-dialog-title">
+    <form id="password-form" novalidate>
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Account security</p>
+          <h2 id="password-dialog-title">Change password</h2>
+        </div>
+        <button class="modal-close" type="button" id="password-cancel" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-lead">A new password signs out all other sessions. This browser stays signed in.</p>
+      <div class="field">
+        <label for="current-password">Current password</label>
+        <div class="password-wrap">
+          <input id="current-password" type="password" autocomplete="current-password" required>
+          <button class="reveal-btn" type="button" data-toggle-password="current-password" aria-label="Show current password" aria-pressed="false">Show</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="new-password">New password</label>
+        <div class="password-wrap">
+          <input id="new-password" type="password" autocomplete="new-password" required>
+          <button class="reveal-btn" type="button" data-toggle-password="new-password" aria-label="Show new password" aria-pressed="false">Show</button>
+        </div>
+        <ul class="strength-list" id="password-strength">
+          <li data-rule="length">12+ characters</li>
+          <li data-rule="case">Upper &amp; lowercase</li>
+          <li data-rule="number">A number</li>
+          <li data-rule="symbol">A symbol</li>
+          <li data-rule="common">No common words</li>
+        </ul>
+      </div>
+      <div class="field">
+        <label for="confirm-password">Confirm new password</label>
+        <div class="password-wrap">
+          <input id="confirm-password" type="password" autocomplete="new-password" required>
+          <button class="reveal-btn" type="button" data-toggle-password="confirm-password" aria-label="Show confirmation" aria-pressed="false">Show</button>
+        </div>
+      </div>
+      <p class="form-message" id="password-message" role="status" aria-live="polite"></p>
+      <div class="modal-actions">
+        <button class="btn" type="button" id="password-dismiss">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="password-submit">Update password</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="analytics.js" defer></script>
 </body>

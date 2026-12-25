@@ -63,9 +63,9 @@ OJIMZ-Portfolio/
 │   ├── analytics.js
 │   └── admin.css
 ├── api/
-│   ├── _lib/
-│   ├── admin/
-│   └── analytics/
+│   ├── _lib/           # db, admin-token, auth, admin-session, aggregate, classify, http
+│   ├── admin/          # setup, setup-status, login, session, logout, password
+│   └── analytics/      # collect, overview
 ├── tests/
 │   └── analytics.test.js
 └── assets/
@@ -95,8 +95,17 @@ No build tools or npm dependencies are required for the static site.
 
 1. Open the `OJIMZ-Portfolio` folder in VS Code.
 2. Open `index.html` directly in a browser, or use the VS Code Live Server extension for local preview.
-3. To test the serverless analytics functions locally, copy `.env.example` to `.env.local` and supply your own Neon database URL, session secret and admin password hash. `.env.local` is git-ignored.
-4. Run the analytics unit/integration tests with `node --test tests/analytics.test.js`.
+3. To test the serverless analytics functions locally, copy `.env.example` to `.env.local` and supply your own Neon database URL, session secret and one-time setup token. `.env.local` is git-ignored.
+4. Run the analytics and admin authentication tests with `node --test tests/analytics.test.js`.
+
+## Admin authentication & first-time setup
+
+The dashboard at `/admin/analytics` is protected by Edge middleware and DB-backed session validation. There is no public registration and no hardcoded password.
+
+1. Set `ANALYTICS_DATABASE_URL`, `ANALYTICS_SESSION_SECRET` (32+ random chars) and `ANALYTICS_SETUP_TOKEN` (32+ random chars) in the existing Vercel project's server-side environment variables.
+2. Open `/admin/login.html?setup=YOUR_SETUP_TOKEN`, choose your own email, username and strong password, then submit.
+3. The single administrator account is stored in Postgres with an scrypt hash (`N=16384, r=8, p=1`). Setup is permanently disabled as soon as the account exists; remove `ANALYTICS_SETUP_TOKEN` afterwards.
+4. Sign in at `/admin/login.html` with your email or username. Sessions are HttpOnly, SameSite=Strict, Secure in production, expire after 12 hours, carry a session-bound CSRF token, and are revocable server-side (logout and password change).
 
 ## Animations
 

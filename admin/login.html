@@ -5,96 +5,306 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <title>Admin sign in | OJIMZ Analytics</title>
+  <title>Admin access | OJIMZ Analytics</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="admin.css">
 </head>
-<body>
-  <a class="skip-link" href="#login-form">Skip to sign in</a>
-  <header class="admin-header">
-    <div class="container admin-header-inner">
-      <a class="admin-brand" href="../index.html">
-        <span class="mark">OJIMZ</span>
-        <span class="tag">Private</span>
-      </a>
-      <a class="muted" href="../index.html" style="font-size:0.84rem;">Back to portfolio</a>
-    </div>
-  </header>
+<body class="auth-page">
+  <a class="skip-link" href="#auth-form">Skip to form</a>
 
-  <main class="login-main" id="main-content">
-    <section class="login-card" aria-labelledby="login-title">
-      <p class="eyebrow">Visitor Analytics</p>
-      <h1 id="login-title">Admin sign in</h1>
-      <p>Enter the server-side admin password to view privacy-conscious visitor analytics for OJIMZ Portfolio.</p>
-
-      <form id="login-form" novalidate>
-        <div class="field">
-          <label for="password">Admin password</label>
-          <input id="password" name="password" type="password" autocomplete="current-password" required minlength="1" placeholder="Enter password">
-        </div>
-        <button class="btn btn-primary" type="submit" id="submit-btn">Sign in</button>
-        <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
-      </form>
-
-      <div class="login-foot">
-        Sessions are signed with an HttpOnly, SameSite=Strict cookie and expire after 12 hours.
-        No visitor IP addresses or personal data are stored.
+  <div class="auth-shell">
+    <aside class="auth-aside" aria-label="About OJIMZ Analytics">
+      <div class="auth-aside-top">
+        <a class="admin-brand" href="../index.html">
+          <span class="mark">OJIMZ</span>
+          <span class="tag">Private</span>
+        </a>
+        <p class="aside-kicker">Visitor analytics · Daniel Yahaya</p>
       </div>
-    </section>
-  </main>
+
+      <div class="auth-aside-body">
+        <h2>Measured with<br><em>restraint.</em></h2>
+        <p>A private view of how the portfolio is read — built on anonymous counts, coarse categories and server-side aggregation.</p>
+        <ol class="aside-notes">
+          <li><span>01</span> No raw IP addresses or personal details</li>
+          <li><span>02</span> No browser fingerprinting or third-party trackers</li>
+          <li><span>03</span> Signed, revocable, 12-hour admin sessions</li>
+        </ol>
+      </div>
+
+      <div class="auth-aside-foot">
+        <a href="../index.html">&larr; Back to portfolio</a>
+        <span>Jos, Plateau State · NG</span>
+      </div>
+    </aside>
+
+    <main class="auth-main" id="main-content">
+      <div class="auth-panel">
+        <div id="auth-mode-tabs" class="auth-tabs" role="tablist" aria-label="Authentication mode" hidden>
+          <button type="button" class="auth-tab" id="tab-signin" role="tab" aria-selected="true" aria-controls="signin-view">Sign in</button>
+          <button type="button" class="auth-tab" id="tab-setup" role="tab" aria-selected="false" aria-controls="setup-view">First-time setup</button>
+        </div>
+
+        <!-- Sign in -->
+        <section id="signin-view" role="tabpanel" aria-labelledby="tab-signin">
+          <p class="eyebrow">Administrator access</p>
+          <h1 class="auth-title">Welcome back.</h1>
+          <p class="auth-lead">Sign in with your administrator email or username to open the private analytics dashboard.</p>
+
+          <form id="login-form" novalidate autocomplete="on">
+            <div class="field">
+              <label for="identifier">Email or username</label>
+              <input id="identifier" name="identifier" type="text" autocomplete="username" spellcheck="false" placeholder="you@example.com or username" required>
+            </div>
+            <div class="field">
+              <label for="password">Password</label>
+              <div class="password-wrap">
+                <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required>
+                <button class="reveal-btn" type="button" data-toggle-password="password" aria-label="Show password" aria-pressed="false">Show</button>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit" id="signin-btn">Sign in</button>
+            <p class="form-message" id="login-message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <!-- First-time setup -->
+        <section id="setup-view" role="tabpanel" aria-labelledby="tab-setup" hidden>
+          <p class="eyebrow">One-time setup</p>
+          <h1 class="auth-title">Create your credentials.</h1>
+          <p class="auth-lead">Initial setup is authorized by your server's <code>ANALYTICS_SETUP_TOKEN</code> and is permanently disabled once your account exists.</p>
+
+          <form id="setup-form" novalidate>
+            <div class="field">
+              <label for="setup-token">Setup authorization token</label>
+              <div class="password-wrap">
+                <input id="setup-token" name="setupToken" type="password" autocomplete="off" spellcheck="false" placeholder="Paste server setup token" required>
+                <button class="reveal-btn" type="button" data-toggle-password="setup-token" aria-label="Show setup token" aria-pressed="false">Show</button>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="setup-email">Email</label>
+                <input id="setup-email" name="email" type="email" autocomplete="email" spellcheck="false" placeholder="daniel@example.com" required>
+              </div>
+              <div class="field">
+                <label for="setup-username">Username</label>
+                <input id="setup-username" name="username" type="text" autocomplete="username" spellcheck="false" placeholder="ojimz" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="setup-password">Choose a strong password</label>
+              <div class="password-wrap">
+                <input id="setup-password" name="password" type="password" autocomplete="new-password" placeholder="At least 12 characters" required>
+                <button class="reveal-btn" type="button" data-toggle-password="setup-password" aria-label="Show password" aria-pressed="false">Show</button>
+              </div>
+              <ul class="strength-list" id="strength-list" aria-live="polite">
+                <li data-rule="length">12+ characters</li>
+                <li data-rule="case">Upper &amp; lowercase</li>
+                <li data-rule="number">A number</li>
+                <li data-rule="symbol">A symbol</li>
+                <li data-rule="common">No common words</li>
+              </ul>
+            </div>
+            <div class="field">
+              <label for="setup-confirm">Confirm password</label>
+              <div class="password-wrap">
+                <input id="setup-confirm" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Repeat password" required>
+                <button class="reveal-btn" type="button" data-toggle-password="setup-confirm" aria-label="Show confirmation" aria-pressed="false">Show</button>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit" id="setup-btn">Create administrator account</button>
+            <p class="form-message" id="setup-message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <div class="auth-foot" id="auth-foot">
+          Sessions use HttpOnly, SameSite=Strict cookies with server-side revocation and expire after 12 hours.
+        </div>
+      </div>
+    </main>
+  </div>
 
   <script>
     (() => {
       'use strict';
-      const form = document.getElementById('login-form');
-      const input = document.getElementById('password');
-      const message = document.getElementById('form-message');
-      const button = document.getElementById('submit-btn');
+      const $ = (id) => document.getElementById(id);
       const rawNext = new URLSearchParams(location.search).get('next') || '/admin/analytics';
       const next = /^\/admin\/analytics\/?$/.test(rawNext) ? rawNext : '/admin/analytics';
+      const querySetup = new URLSearchParams(location.search).get('setup') || '';
 
-      function setMessage(text, info = false) {
-        message.textContent = text;
-        message.classList.toggle('is-info', info);
+      const tabs = $('auth-mode-tabs');
+      const tabSignin = $('tab-signin');
+      const tabSetup = $('tab-setup');
+      const signinView = $('signin-view');
+      const setupView = $('setup-view');
+      const loginForm = $('login-form');
+      const setupForm = $('setup-form');
+      const loginMessage = $('login-message');
+      const setupMessage = $('setup-message');
+      const signinBtn = $('signin-btn');
+      const setupBtn = $('setup-btn');
+      const setupToken = $('setup-token');
+      const setupEmail = $('setup-email');
+      const setupUsername = $('setup-username');
+      const setupPassword = $('setup-password');
+      const setupConfirm = $('setup-confirm');
+      const identifier = $('identifier');
+      const password = $('password');
+      const authFoot = $('auth-foot');
+
+      if (querySetup) {
+        setupToken.value = querySetup;
+        const cleanUrl = new URL(location.href);
+        cleanUrl.searchParams.delete('setup');
+        history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
       }
 
-      fetch('/api/admin/session', { headers: { 'X-Ojimz-Admin': '1' }, credentials: 'same-origin' })
-        .then((r) => r.ok ? r.json() : null)
-        .then((data) => {
-          if (data && data.authenticated) location.replace(next);
-          else if (data && data.configured === false) setMessage('Analytics authentication is not configured on this deployment yet.', true);
-        })
-        .catch(() => {});
+      function setMessage(el, text, info = false) {
+        el.textContent = text;
+        el.classList.toggle('is-info', info);
+      }
 
-      form.addEventListener('submit', async (event) => {
+      function setMode(mode) {
+        const isSetup = mode === 'setup';
+        tabSignin.setAttribute('aria-selected', String(!isSetup));
+        tabSetup.setAttribute('aria-selected', String(isSetup));
+        signinView.hidden = isSetup;
+        setupView.hidden = !isSetup;
+        (isSetup ? setupToken : identifier).focus();
+      }
+
+      tabSignin.addEventListener('click', () => setMode('signin'));
+      tabSetup.addEventListener('click', () => setMode('setup'));
+
+      document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const input = $(btn.dataset.togglePassword);
+          const showing = input.type === 'password';
+          input.type = showing ? 'text' : 'password';
+          btn.textContent = showing ? 'Hide' : 'Show';
+          btn.setAttribute('aria-label', (showing ? 'Hide ' : 'Show ') + (input.labels?.[0]?.textContent || 'value').toLowerCase());
+          btn.setAttribute('aria-pressed', String(showing));
+        });
+      });
+
+      function updateStrength() {
+        const val = setupPassword.value;
+        const id = `${setupEmail.value} ${setupUsername.value}`;
+        const rules = {
+          length: val.length >= 12 && val.length <= 128,
+          case: /[a-z]/.test(val) && /[A-Z]/.test(val),
+          number: /[0-9]/.test(val),
+          symbol: /[^A-Za-z0-9]/.test(val),
+          common: !['password', 'qwerty', '123456', 'letmein', 'welcome', 'admin123'].some((w) => val.toLowerCase().includes(w)) &&
+            !(id.trim().split('@')[0].length >= 3 && val.toLowerCase().includes(id.trim().split('@')[0].toLowerCase())),
+        };
+        $('strength-list').querySelectorAll('li').forEach((li) => {
+          li.classList.toggle('met', Boolean(rules[li.dataset.rule]));
+        });
+      }
+      [setupPassword, setupEmail, setupUsername].forEach((el) => el.addEventListener('input', updateStrength));
+
+      async function post(url, body) {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Ojimz-Admin': '1' },
+          credentials: 'same-origin',
+          body: JSON.stringify(body),
+        });
+        const data = await res.json().catch(() => ({}));
+        return { res, data };
+      }
+
+      // Session + setup readiness
+      fetch('/api/admin/session', { headers: { 'X-Ojimz-Admin': '1' }, credentials: 'same-origin' })
+        .then(async (r) => {
+          const data = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(data.error || 'Unable to check administrator status.');
+          return data;
+        })
+        .then((data) => {
+          if (data && data.authenticated) {
+            location.replace(next);
+            return;
+          }
+          if (data && data.setupAllowed) {
+            tabs.hidden = false;
+            if (querySetup) setMode('setup');
+            authFoot.textContent = 'Setup is available once. After your account is created, registration is permanently disabled.';
+          } else if (data && data.needsSetup) {
+            setMessage(loginMessage, 'Set ANALYTICS_SETUP_TOKEN on the server to enable first-time setup.', true);
+          } else if (data && !data.configured) {
+            setMessage(loginMessage, 'Analytics authentication is not configured on this deployment yet.', true);
+          }
+        })
+        .catch((error) => {
+          setMessage(loginMessage, error.message || 'Unable to check administrator status.');
+        });
+
+      loginForm.addEventListener('submit', async (event) => {
         event.preventDefault();
-        if (!input.value) {
-          setMessage('Enter the admin password.');
-          input.focus();
+        if (!identifier.value.trim() || !password.value) {
+          setMessage(loginMessage, 'Enter your email or username and password.');
+          (!identifier.value.trim() ? identifier : password).focus();
           return;
         }
-        button.disabled = true;
-        setMessage('Signing in…', true);
+        signinBtn.disabled = true;
+        setMessage(loginMessage, 'Verifying credentials…', true);
         try {
-          const res = await fetch('/api/admin/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-Ojimz-Admin': '1' },
-            credentials: 'same-origin',
-            body: JSON.stringify({ password: input.value }),
+          const { res, data } = await post('/api/admin/login', {
+            identifier: identifier.value.trim(),
+            password: password.value,
           });
-          const data = await res.json().catch(() => ({}));
           if (!res.ok || !data.ok) {
-            setMessage(data.error || 'Unable to sign in.');
-            input.select();
+            setMessage(loginMessage, data.error || 'Unable to sign in.');
+            password.select();
             return;
           }
           location.replace(next);
         } catch (_) {
-          setMessage('Network error. Please try again.');
+          setMessage(loginMessage, 'Network error. Please try again.');
         } finally {
-          button.disabled = false;
+          signinBtn.disabled = false;
+        }
+      });
+
+      setupForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!setupToken.value.trim()) {
+          setMessage(setupMessage, 'Enter the server setup authorization token.');
+          setupToken.focus();
+          return;
+        }
+        if (setupPassword.value !== setupConfirm.value) {
+          setMessage(setupMessage, 'Passwords do not match.');
+          setupConfirm.focus();
+          return;
+        }
+        setupBtn.disabled = true;
+        setMessage(setupMessage, 'Creating administrator account…', true);
+        try {
+          const { res, data } = await post('/api/admin/setup', {
+            setupToken: setupToken.value.trim(),
+            email: setupEmail.value.trim(),
+            username: setupUsername.value.trim(),
+            password: setupPassword.value,
+            confirmPassword: setupConfirm.value,
+          });
+          if (!res.ok || !data.ok) {
+            setMessage(setupMessage, data.error || 'Unable to create account.');
+            return;
+          }
+          setupToken.value = '';
+          setupPassword.value = '';
+          setupConfirm.value = '';
+          location.replace(next);
+        } catch (_) {
+          setMessage(setupMessage, 'Network error. Please try again.');
+        } finally {
+          setupBtn.disabled = false;
         }
       });
     })();

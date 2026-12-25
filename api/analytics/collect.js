@@ -80,7 +80,12 @@ async function handleCollect(req, res) {
   }
 
   // Server-side rate limiting keyed by daily-salted HMAC of IP (raw IP never stored).
-  const allowed = await checkRateLimit(`collect:${clientHash(req)}`, 120, 600).catch(() => false);
+  let allowed;
+  try {
+    allowed = await checkRateLimit(`collect:${clientHash(req)}`, 120, 600);
+  } catch (_) {
+    return json(res, 503, { ok: false, error: 'Analytics unavailable' });
+  }
   if (!allowed) return json(res, 429, { ok: false, error: 'Rate limit exceeded' });
 
   const type = body.type;
@@ -104,7 +109,12 @@ async function startSession(req, res, body) {
   }
   const visitorId = await hashVisitorId(anonId);
 
-  const visitorAllowed = await checkRateLimit(`visitor:${visitorId.slice(0, 24)}`, 60, 600).catch(() => false);
+  let visitorAllowed;
+  try {
+    visitorAllowed = await checkRateLimit(`visitor:${visitorId.slice(0, 24)}`, 60, 600);
+  } catch (_) {
+    return json(res, 503, { ok: false, error: 'Analytics unavailable' });
+  }
   if (!visitorAllowed) return json(res, 429, { ok: false, error: 'Rate limit exceeded' });
 
   const ctx = contextFromRequest(req, body);

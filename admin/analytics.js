@@ -1,15 +1,15 @@
 /**
  * OJIMZ Portfolio — Private analytics dashboard client.
  * Reads only server-aggregated, non-identifying data from /api/analytics/overview.
+ * Authenticated mutations carry a server-issued, session-bound CSRF token.
  */
 (() => {
   'use strict';
 
   const ENDPOINT = '/api/analytics/overview';
-  const HEADERS = { 'X-Ojimz-Admin': '1' };
   const SVG_NS = 'http://www.w3.org/2000/svg';
-
   const $ = (id) => document.getElementById(id);
+
   const els = {
     status: $('status-indicator'),
     alert: $('status-alert'),
@@ -18,6 +18,9 @@
     apply: $('apply-range'),
     refresh: $('refresh-btn'),
     logout: $('logout-btn'),
+    passwordBtn: $('password-btn'),
+    accountIdentity: $('account-identity'),
+    accountHandle: $('account-handle'),
     summary: $('range-summary'),
     kpis: $('kpi-grid'),
     trendChart: $('trend-chart'),
@@ -35,11 +38,27 @@
     projects: $('projects'),
     sessions: $('recent-sessions'),
     generated: $('generated-at'),
+    sidebar: $('admin-sidebar'),
+    scrim: $('sidebar-scrim'),
+    menuToggle: $('menu-toggle'),
+    sidebarClose: $('sidebar-close'),
+    passwordDialog: $('password-dialog'),
+    passwordForm: $('password-form'),
+    passwordMessage: $('password-message'),
+    passwordSubmit: $('password-submit'),
+    currentPassword: $('current-password'),
+    newPassword: $('new-password'),
+    confirmPassword: $('confirm-password'),
   };
 
   let granularity = 'daily';
   let currentData = null;
   let loading = false;
+  let csrfToken = '';
+
+  function headers(extra = {}) {
+    return { 'X-Ojimz-Admin': '1', ...(csrfToken ? { 'X-Ojimz-CSRF': csrfToken } : {}), ...extra };
+  }
 
   function utcDay(offsetDays = 0) {
     return new Date(Date.now() - offsetDays * 86400000).toISOString().slice(0, 10);
@@ -99,19 +118,25 @@
     while (el.firstChild) el.removeChild(el.firstChild);
   }
 
-  function emptyState(el, text) {
+  function emptyState(el, title, detail) {
     clear(el);
-    const div = document.createElement('div');
-    div.className = 'chart-empty';
-    div.textContent = text;
-    el.appendChild(div);
+    const wrap = document.createElement('div');
+    wrap.className = 'empty-state';
+    const rule = document.createElement('span');
+    rule.className = 'empty-rule';
+    const h = document.createElement('strong');
+    h.textContent = title;
+    const p = document.createElement('span');
+    p.textContent = detail;
+    wrap.append(rule, h, p);
+    el.appendChild(wrap);
   }
 
   /** Grouped vertical bar chart with two series and sparse date labels. */
   function renderBarChart(container, points, options = {}) {
     clear(container);
     if (!points.length || points.every((p) => (p.a || 0) + (p.b || 0) === 0)) {
-      emptyState(container, options.empty || 'No traffic recorded for this range yet.');
+      emptyState(container, options.emptyTitle || 'No data in this range', options.empty || 'Measurements appear here once visitors arrive.');
       return;
     }
     const width = 700;
@@ -130,7 +155,6 @@
       'aria-label': options.ariaLabel || 'Traffic chart',
     });
 
-    // Horizontal gridlines + y-axis labels
     for (let i = 0; i <= 4; i++) {
       const value = Math.round(niceMax * i / 4);
       const y = pad.top + plotH - (plotH * i / 4);
@@ -157,26 +181,24 @@
       const hb = (b / niceMax) * plotH;
       const xA = showBars ? centerX - barW - gap / 2 : centerX - barW / 2;
       const xB = showBars ? centerX + gap / 2 : 0;
-      const titleA = svgEl('title', {}, `${p.label}: ${fmtInt(a)} ${options.aLabel || 'visits'}`);
       if (a > 0 || !showBars) {
         const rectA = svgEl('rect', {
           x: xA.toFixed(1), y: (pad.top + plotH - ha).toFixed(1),
           width: barW.toFixed(1), height: Math.max(1, ha).toFixed(1),
-          rx: 2, fill: '#6f4ccf',
+          rx: 2, class: 'chart-bar',
         });
-        rectA.appendChild(titleA);
+        rectA.appendChild(svgEl('title', {}, `${p.label}: ${fmtInt(a)} ${options.aLabel || 'visits'}`));
         svg.appendChild(rectA);
       }
       if (showBars && b > 0) {
         const rectB = svgEl('rect', {
           x: xB.toFixed(1), y: (pad.top + plotH - hb).toFixed(1),
           width: barW.toFixed(1), height: Math.max(1, hb).toFixed(1),
-          rx: 2, fill: '#b8b4c8',
+          rx: 2, class: 'chart-bar secondary',
         });
         rectB.appendChild(svgEl('title', {}, `${p.label}: ${fmtInt(b)} ${options.bLabel || 'unique visitors'}`));
         svg.appendChild(rectB);
       }
-      // Sparse x-axis labels, always including first and last
       const step = Math.max(1, Math.ceil(points.length / 7));
       if (idx % step === 0 || idx === points.length - 1) {
         svg.appendChild(svgEl('text', {
@@ -189,13 +211,10 @@
     container.appendChild(svg);
   }
 
-  function renderRows(container, items, valueFn, formatValue, emptyText = 'No data for this range.') {
+  function renderRows(container, items, valueFn, formatValue, emptyTitle = 'Nothing yet', emptyText = 'No entries recorded in this range.') {
     clear(container);
     if (!Array.isArray(items) || !items.length) {
-      const p = document.createElement('p');
-      p.className = 'empty-note';
-      p.textContent = emptyText;
-      container.appendChild(p);
+      emptyState(container, emptyTitle, emptyText);
       return;
     }
     const max = Math.max(1, ...items.map(valueFn));
@@ -241,9 +260,10 @@
       ['Page views', fmtInt(k.pageViews), 'Across selected range', false],
       ['CV downloads', fmtInt(k.cvDownloads), `Contact clicks: ${fmtInt(k.contactClicks)}`, true],
     ];
-    cards.forEach(([label, value, sub, accent]) => {
+    cards.forEach(([label, value, sub, accent], idx) => {
       const card = document.createElement('div');
       card.className = 'kpi' + (accent ? ' kpi-accent' : '');
+      card.style.setProperty('--kpi-delay', `${Math.min(idx, 7) * 35}ms`);
       const l = document.createElement('div');
       l.className = 'kpi-label';
       l.textContent = label;
@@ -270,7 +290,12 @@
     renderBarChart(
       els.engagementChart,
       points.map((p) => ({ label: p.label, a: Math.round((p.engagementSec || 0) / 60) })),
-      { twoSeries: false, aLabel: 'active minutes', ariaLabel: 'Active engagement minutes over time', empty: 'No engagement recorded for this range yet.' }
+      {
+        twoSeries: false, aLabel: 'active minutes',
+        ariaLabel: 'Active engagement minutes over time',
+        emptyTitle: 'No engagement time yet',
+        empty: 'Active time is measured only while tabs are visible and active.',
+      }
     );
   }
 
@@ -280,8 +305,10 @@
       const tr = document.createElement('tr');
       const td = document.createElement('td');
       td.colSpan = 9;
-      td.className = 'muted';
-      td.textContent = 'No sessions recorded in this range.';
+      const empty = document.createElement('div');
+      empty.className = 'table-empty';
+      empty.textContent = 'No visitor sessions recorded in this range yet.';
+      td.appendChild(empty);
       tr.appendChild(td);
       els.sessions.appendChild(tr);
       return;
@@ -315,20 +342,22 @@
     els.summary.textContent = `Showing ${data.range.from} to ${data.range.to} (UTC) — visits, unique visitors and engagement`;
     renderKpis(data.kpis);
     renderTrends(data);
-    renderRows(els.countries, data.geo.countries, (r) => r.visitors, (r, v) => `${fmtInt(v)} visitors`);
-    renderRows(els.cities, data.geo.cities, (r) => r.visitors, (r, v) => `${fmtInt(v)} visitors`);
+    renderRows(els.countries, data.geo.countries, (r) => r.visitors, (r, v) => `${fmtInt(v)} visitors`, 'No locations yet', 'Coarse geography appears once visitors arrive.');
+    renderRows(els.cities, data.geo.cities, (r) => r.visitors, (r, v) => `${fmtInt(v)} visitors`, 'No cities yet', 'Only broad city labels are shown.');
     renderRows(els.devices, data.devices, (r) => r.sessions, (r, v) => `${fmtInt(v)} sessions`);
     renderRows(els.browsers, data.browsers, (r) => r.sessions, (r, v) => `${fmtInt(v)} sessions`);
     renderRows(els.sources, data.sources, (r) => r.sessions, (r, v) => `${fmtInt(v)} sessions`);
-    renderRows(els.referrers, data.referrers, (r) => r.sessions, (r, v) => `${fmtInt(v)} sessions`);
+    renderRows(els.referrers, data.referrers, (r) => r.sessions, (r, v) => `${fmtInt(v)} sessions`, 'No referring sites', 'Direct visits and search do not list a referrer host.');
     renderRows(els.pages, data.pages, (r) => r.views, (r, v) => `${fmtInt(v)} views`);
     renderRows(els.sections, data.sections, (r) => r.views, (r, v) => `${fmtInt(v)} views`);
-    renderRows(els.interactions, data.interactions, (r) => r.total, (r, v) => `${fmtInt(v)} clicks`);
+    renderRows(els.interactions, data.interactions, (r) => r.total, (r, v) => `${fmtInt(v)} clicks`, 'No interactions yet', 'CV downloads, contact clicks and social links appear here.');
     renderRows(
       els.projects,
       data.projects,
       (r) => r.interactions,
-      (r) => `${fmtInt(r.views)} views / ${fmtInt(r.clicks)} clicks`
+      (r) => `${fmtInt(r.views)} views / ${fmtInt(r.clicks)} clicks`,
+      'No project activity yet',
+      'Project card views and clicks appear here.'
     );
     renderSessions(data.recentSessions);
     els.generated.textContent = `Updated ${fmtUtc(data.generatedAt)} UTC`;
@@ -343,7 +372,7 @@
     setStatus('Loading');
     const params = new URLSearchParams({ from: els.from.value, to: els.to.value });
     try {
-      const res = await fetch(`${ENDPOINT}?${params}`, { headers: HEADERS, credentials: 'same-origin' });
+      const res = await fetch(`${ENDPOINT}?${params}`, { headers: headers(), credentials: 'same-origin' });
       if (res.status === 401 || res.status === 403) {
         location.replace('/admin/login.html?next=/admin/analytics');
         return;
@@ -370,7 +399,139 @@
     }
   }
 
-  // ---------- events ----------
+  // ---------- responsive sidebar & section navigation ----------
+  function openSidebar() {
+    els.sidebar.classList.add('is-open');
+    els.scrim.hidden = false;
+    els.menuToggle.setAttribute('aria-expanded', 'true');
+    els.sidebarClose.focus();
+  }
+  function closeSidebar(returnFocus = true) {
+    els.sidebar.classList.remove('is-open');
+    els.scrim.hidden = true;
+    els.menuToggle.setAttribute('aria-expanded', 'false');
+    if (returnFocus) els.menuToggle.focus();
+  }
+  els.menuToggle.addEventListener('click', openSidebar);
+  els.sidebarClose.addEventListener('click', () => closeSidebar());
+  els.scrim.addEventListener('click', () => closeSidebar());
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && els.sidebar.classList.contains('is-open')) closeSidebar();
+  });
+
+  document.querySelectorAll('.sidebar-nav a').forEach((link) => {
+    link.addEventListener('click', () => {
+      document.querySelectorAll('.sidebar-nav a').forEach((a) => {
+        a.classList.remove('is-active');
+        a.removeAttribute('aria-current');
+      });
+      link.classList.add('is-active');
+      link.setAttribute('aria-current', 'true');
+      if (els.sidebar.classList.contains('is-open')) closeSidebar(false);
+    });
+  });
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const id = entry.target.id;
+        document.querySelectorAll('.sidebar-nav a').forEach((a) => {
+          const active = a.dataset.nav === id;
+          a.classList.toggle('is-active', active);
+          if (active) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+    document.querySelectorAll('.anchor-section').forEach((section) => observer.observe(section));
+  }
+
+  // ---------- password change ----------
+  function setPasswordMessage(text, info = false) {
+    els.passwordMessage.textContent = text;
+    els.passwordMessage.classList.toggle('is-info', info);
+  }
+
+  function updatePasswordStrength() {
+    const val = els.newPassword.value;
+    const rules = {
+      length: val.length >= 12 && val.length <= 128,
+      case: /[a-z]/.test(val) && /[A-Z]/.test(val),
+      number: /[0-9]/.test(val),
+      symbol: /[^A-Za-z0-9]/.test(val),
+      common: !['password', 'qwerty', '123456', 'letmein', 'welcome', 'admin123'].some((w) => val.toLowerCase().includes(w)),
+    };
+    els.passwordDialog.querySelectorAll('#password-strength li').forEach((li) => {
+      li.classList.toggle('met', Boolean(rules[li.dataset.rule]));
+    });
+  }
+  els.newPassword.addEventListener('input', updatePasswordStrength);
+
+  document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const input = $(btn.dataset.togglePassword);
+      const showing = input.type === 'password';
+      input.type = showing ? 'text' : 'password';
+      btn.textContent = showing ? 'Hide' : 'Show';
+      btn.setAttribute('aria-label', `${showing ? 'Hide' : 'Show'} ${input.labels?.[0]?.textContent || 'password'}`);
+      btn.setAttribute('aria-pressed', String(showing));
+    });
+  });
+
+  function closePasswordDialog() {
+    els.passwordDialog.close();
+    els.passwordForm.reset();
+    updatePasswordStrength();
+    setPasswordMessage('');
+  }
+  els.passwordBtn.addEventListener('click', () => {
+    if (typeof els.passwordDialog.showModal === 'function') els.passwordDialog.showModal();
+    else els.passwordDialog.setAttribute('open', '');
+    els.currentPassword.focus();
+  });
+  $('password-cancel').addEventListener('click', closePasswordDialog);
+  $('password-dismiss').addEventListener('click', closePasswordDialog);
+  els.passwordDialog.addEventListener('click', (e) => {
+    if (e.target === els.passwordDialog) closePasswordDialog();
+  });
+
+  els.passwordForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (els.newPassword.value !== els.confirmPassword.value) {
+      setPasswordMessage('New passwords do not match.');
+      els.confirmPassword.focus();
+      return;
+    }
+    els.passwordSubmit.disabled = true;
+    setPasswordMessage('Updating password…', true);
+    try {
+      const res = await fetch('/api/admin/password', {
+        method: 'POST',
+        headers: headers({ 'Content-Type': 'application/json' }),
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          currentPassword: els.currentPassword.value,
+          newPassword: els.newPassword.value,
+          confirmPassword: els.confirmPassword.value,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        setPasswordMessage(data.error || 'Unable to update password.');
+        return;
+      }
+      if (data.csrfToken) csrfToken = data.csrfToken;
+      showAlert('Password updated. Other signed-in sessions have been revoked.', 'info');
+      closePasswordDialog();
+    } catch (_) {
+      setPasswordMessage('Network error. Please try again.');
+    } finally {
+      els.passwordSubmit.disabled = false;
+    }
+  });
+
+  // ---------- filters & auth ----------
   document.querySelectorAll('.preset').forEach((btn) => {
     btn.addEventListener('click', () => setPreset(Number(btn.dataset.days)));
   });
@@ -392,20 +553,32 @@
   });
   els.logout.addEventListener('click', async () => {
     try {
-      await fetch('/api/admin/logout', {
-        method: 'POST', headers: HEADERS, credentials: 'same-origin',
+      const res = await fetch('/api/admin/logout', {
+        method: 'POST', headers: headers(), credentials: 'same-origin',
       });
-    } catch (_) { /* proceed to login anyway */ }
-    location.replace('/admin/login.html');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        showAlert(data.error || 'Unable to sign out. Please try again.');
+        return;
+      }
+      location.replace('/admin/login.html');
+    } catch (_) {
+      showAlert('Network error while signing out. Please try again.');
+    }
   });
 
-  // Verify session on load, then fetch dashboard data.
-  fetch('/api/admin/session', { headers: HEADERS, credentials: 'same-origin' })
+  // Verify session and obtain CSRF token, then fetch dashboard data.
+  fetch('/api/admin/session', { headers: { 'X-Ojimz-Admin': '1' }, credentials: 'same-origin' })
     .then((r) => r.ok ? r.json() : { authenticated: false })
     .then((data) => {
       if (!data.authenticated) {
         location.replace('/admin/login.html?next=/admin/analytics');
         return;
+      }
+      csrfToken = data.csrfToken || '';
+      if (data.identity) {
+        els.accountIdentity.textContent = data.identity.email;
+        els.accountHandle.textContent = '@' + data.identity.username;
       }
       setPreset(30);
     })

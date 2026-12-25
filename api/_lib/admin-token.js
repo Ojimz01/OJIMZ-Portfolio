@@ -6,6 +6,7 @@
 const COOKIE_NAME = 'ojimz_admin';
 const SESSION_TTL_SECONDS = 12 * 60 * 60;
 const ADMIN_SUBJECT = 'ojimz-portfolio-admin';
+const CSRF_HEADER = 'x-ojimz-csrf';
 
 function secret() {
   return process.env.ANALYTICS_SESSION_SECRET || '';
@@ -66,23 +67,37 @@ function verifySessionId(sessionId, visitorId) {
   return /^[A-Za-z0-9_-]{22}$/.test(nonce) && /^[A-Za-z0-9_-]{22}$/.test(sig);
 }
 
-async function signAdminToken(now = Date.now(), ttl = SESSION_TTL_SECONDS) {
+/** Session-bound CSRF token, derived from the opaque server session ID. */
+async function csrfToken(sid) {
+  if (!sid || typeof sid !== 'string' || !secretConfigured()) return null;
+  const key = await hmacKey('admin-csrf');
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(sid));
+  return b64urlEncode(new Uint8Array(sig)).slice(0, 32);
+}
+
+async function signAdminToken(now = Date.now(), ttl = SESSION_TTL_SECONDS, session = null) {
   if (!secretConfigured()) throw new Error('ANALYTICS_SESSION_SECRET is not configured');
-  const payload = b64urlEncode(new TextEncoder().encode(JSON.stringify({
+  const body = {
     sub: ADMIN_SUBJECT,
     iat: Math.floor(now / 1000),
     exp: Math.floor(now / 1000) + ttl,
     nonce: b64urlEncode(crypto.getRandomValues(new Uint8Array(8))),
-  })));
+  };
+  if (session && typeof session.sid === 'string') {
+    body.sid = session.sid;
+    if (Number.isInteger(session.ver)) body.ver = session.ver;
+  }
+  const payload = b64urlEncode(new TextEncoder().encode(JSON.stringify(body)));
   const key = await hmacKey('admin-cookie');
   const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
   return `${payload}.${b64urlEncode(new Uint8Array(sig))}`;
 }
 
-async function verifyAdminToken(token) {
-  if (!token || typeof token !== 'string' || !secretConfigured()) return false;
+/** Returns the verified token payload, or null when invalid / expired. */
+async function parseAdminToken(token) {
+  if (!token || typeof token !== 'string' || !secretConfigured()) return null;
   const parts = token.split('.');
-  if (parts.length !== 2) return false;
+  if (parts.length !== 2) return null;
   const [payload, sig] = parts;
   try {
     const key = await hmacKey('admin-cookie');
@@ -92,12 +107,22 @@ async function verifyAdminToken(token) {
       b64urlDecode(sig),
       new TextEncoder().encode(payload)
     );
-    if (!ok) return false;
+    if (!ok) return null;
     const data = JSON.parse(new TextDecoder().decode(b64urlDecode(payload)));
-    return data.sub === ADMIN_SUBJECT && Number(data.exp) > Date.now() / 1000;
+    if (data.sub !== ADMIN_SUBJECT || !(Number(data.exp) > Date.now() / 1000)) return null;
+    return data;
   } catch (_) {
-    return false;
+    return null;
   }
+}
+
+async function verifyAdminToken(token) {
+  return (await parseAdminToken(token)) !== null;
+}
+
+function csrfHeader(req) {
+  const value = req.headers?.[CSRF_HEADER];
+  return typeof value === 'string' ? value.trim() : '';
 }
 
 function parseCookies(cookieHeader = '') {
@@ -151,11 +176,14 @@ function hasAdminCsrfHeader(req) {
 module.exports = {
   COOKIE_NAME,
   SESSION_TTL_SECONDS,
+  CSRF_HEADER,
   secretConfigured,
   hashVisitorId,
   makeSessionId,
   verifySessionId,
+  csrfToken,
   signAdminToken,
+  parseAdminToken,
   verifyAdminToken,
   parseCookies,
   getCookie,
@@ -164,4 +192,5 @@ module.exports = {
   clearCookie,
   isSecureRequest,
   hasAdminCsrfHeader,
+  csrfHeader,
 };
