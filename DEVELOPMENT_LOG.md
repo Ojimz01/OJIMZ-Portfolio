@@ -221,8 +221,14 @@ domain, commit secrets, or commit unrelated untracked user files.
   `node --test tests/analytics.test.js`: 13/13 passed, including existing login,
   rate-limit, session, and logout coverage. This is mock-backed coverage, not a live
   production login/database verification.
-- **Next step to confirm/fix production root cause:** deploy this diagnostic change via
-  the existing Vercel project, reproduce one normal sign-in attempt, and inspect the
-  Vercel Function log event `admin_login_rate_limit_failure`. Apply a privilege fix or
-  schema migration only after the reported SQLSTATE and booleans identify the failure.
-  Production login/session/logout and the live rate-limit path remain unverified.
+- Commit `96614a3` was pushed to the existing `main` branch; GitHub reported the Vercel
+  deployment completed successfully. One production POST using a synthetic,
+  nonexistent username returned the same HTTP 503 rate-limit error. This confirms the
+  fault persists after deployment; it did not reach password verification or create a
+  session. The request runs the existing lazy, idempotent schema setup but performs no
+  destructive schema operation.
+- **Next step to confirm/fix production root cause:** inspect the Vercel Function log
+  event `admin_login_rate_limit_failure` from that request. The event reports the
+  failing stage, SQLSTATE, and read-only schema/privilege booleans. Apply a privilege
+  fix or schema migration only after those values identify the failure. Production
+  successful login/session/logout and working rate-limit behavior remain unverified.
