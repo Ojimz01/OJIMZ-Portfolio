@@ -121,7 +121,7 @@ changing code so work continues from the current state instead of starting over.
 | `41262c4` | Add professional downloadable CV PDF and connect Download CV button | success |
 | `6e273f5` | Add privacy-conscious visitor analytics with protected admin dashboard | success |
 | `5ae8e53` | Fix collect function export for Vercel serverless handler | success |
-| *(this session)* | Restrained animation polish, complete project attribution, handover docs | *(recorded after push)* |
+| `41b1d07` | Restrained animation polish, complete project attribution, handover docs | success |
 
 ## Outstanding Tasks / Required Manual Configuration
 
