@@ -6,7 +6,8 @@
  * - one-time scroll reveals and staggered groups
  * - About journey timeline reveal
  * - hero typing effect
- * - desktop-only cursor glow and subtle 3D card tilt
+ * - desktop-only cursor glow, subtle 3D card tilt and magnetic buttons
+ * - scroll-aware header state
  * Fully disabled/simplified for reduced motion and touch/mobile.
  */
 
@@ -26,11 +27,13 @@
   progress.setAttribute('aria-hidden', 'true');
   document.body.appendChild(progress);
 
+  const header = document.getElementById('site-header');
   let ticking = false;
   function updateProgress() {
     const max = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
     const ratio = Math.min(Math.max(window.scrollY / max, 0), 1);
     progress.style.transform = `scaleX(${ratio})`;
+    if (header) header.classList.toggle('is-scrolled', window.scrollY > 24);
     ticking = false;
   }
   window.addEventListener('scroll', () => {
@@ -167,6 +170,7 @@
 
   // ---------- pointer-following tilt for every project card ----------
   if (finePointer && !reducedMotion) {
+    const tiltResets = [];
     document.querySelectorAll('.project-card, [data-tilt]').forEach((card) => {
       if (card.__ojimzTiltBound) return;
       card.__ojimzTiltBound = true;
@@ -176,6 +180,7 @@
         card.style.setProperty('--tilt-x', '0deg');
         card.style.setProperty('--tilt-y', '0deg');
       }
+      tiltResets.push(resetTilt);
       card.addEventListener('mousemove', (event) => {
         const rect = card.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
@@ -188,7 +193,50 @@
       card.addEventListener('focusout', (event) => {
         if (!card.contains(event.relatedTarget)) resetTilt();
       });
-      window.addEventListener('blur', resetTilt);
+    });
+    window.addEventListener('blur', () => tiltResets.forEach((reset) => reset()));
+  }
+
+  // ---------- magnetic primary buttons (fine pointer only) ----------
+  if (finePointer && !reducedMotion) {
+    const strength = 5;
+    document.querySelectorAll('.btn-primary, [data-magnetic]').forEach((button) => {
+      if (button.__ojimzMagneticBound) return;
+      button.__ojimzMagneticBound = true;
+      button.classList.add('magnetic-btn');
+
+      let raf = 0;
+      let x = 0;
+      let y = 0;
+
+      function reset() {
+        button.classList.remove('is-magnetic');
+        button.style.setProperty('--mag-x', '0px');
+        button.style.setProperty('--mag-y', '0px');
+        if (raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      }
+
+      button.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        const rect = button.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        x = (((event.clientX - rect.left) / rect.width) - 0.5) * strength * 2;
+        y = (((event.clientY - rect.top) / rect.height) - 0.5) * strength * 2;
+        button.classList.add('is-magnetic');
+        if (!raf) {
+          raf = requestAnimationFrame(() => {
+            button.style.setProperty('--mag-x', `${x.toFixed(2)}px`);
+            button.style.setProperty('--mag-y', `${y.toFixed(2)}px`);
+            raf = 0;
+          });
+        }
+      }, { passive: true });
+      button.addEventListener('pointerleave', reset);
+      button.addEventListener('pointercancel', reset);
+      button.addEventListener('blur', reset);
     });
   }
 })();

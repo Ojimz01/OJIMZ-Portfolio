@@ -230,6 +230,49 @@ html.js-animations .text-link {
 }
 html.js-animations .text-link:hover { transform: translateX(3px); }
 
+/* ---------- magnetic buttons (bound only for fine pointers) ---------- */
+html.js-animations .magnetic-btn {
+  transform: translate3d(var(--mag-x, 0px), calc(-2px + var(--mag-y, 0px)), 0);
+  transition:
+    transform 260ms var(--ease-out),
+    box-shadow var(--dur-med) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard);
+}
+html.js-animations .magnetic-btn:not(.btn) {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+}
+html.js-animations .magnetic-btn.is-magnetic {
+  transition-duration: 110ms, var(--dur-med), var(--dur-fast), var(--dur-fast), var(--dur-fast);
+}
+html.js-animations .magnetic-btn:active {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  transition-duration: 60ms;
+}
+
+/* ---------- staggered mobile menu items ---------- */
+@media (max-width: 979px) {
+  html.js-animations .site-nav .nav-list > * {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+    transition:
+      opacity 240ms var(--ease-out) var(--nav-item-delay, 0ms),
+      transform 240ms var(--ease-out) var(--nav-item-delay, 0ms);
+  }
+  html.js-animations .site-nav.is-open .nav-list > * {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  html.js-animations .site-nav .nav-list > *:nth-child(1) { --nav-item-delay: 40ms; }
+  html.js-animations .site-nav .nav-list > *:nth-child(2) { --nav-item-delay: 70ms; }
+  html.js-animations .site-nav .nav-list > *:nth-child(3) { --nav-item-delay: 100ms; }
+  html.js-animations .site-nav .nav-list > *:nth-child(4) { --nav-item-delay: 130ms; }
+  html.js-animations .site-nav .nav-list > *:nth-child(5) { --nav-item-delay: 160ms; }
+  html.js-animations .site-nav .nav-list > *:nth-child(6) { --nav-item-delay: 190ms; }
+  html.js-animations .site-nav .nav-list > *:nth-child(7) { --nav-item-delay: 220ms; }
+}
+
 /* ---------- project and skill cards ---------- */
 html.js-animations .project-card,
 html.js-animations .skill-card {
@@ -464,6 +507,21 @@ html.js-animations .site-footer.is-visible .footer-bottom > * { opacity: 1; tran
   html.js-animations .project-card,
   html.js-animations [data-tilt] { --tilt-x: 0deg !important; --tilt-y: 0deg !important; }
   .typing-role { min-height: 0; }
+  .site-nav,
+  .site-nav.is-open {
+    transform: none !important;
+    transition: none !important;
+  }
+  html.js-animations .site-nav.is-open .nav-list > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  html.js-animations .magnetic-btn,
+  html.js-animations .magnetic-btn:active {
+    transform: none !important;
+    transition: none !important;
+  }
   html.js-animations .btn:hover,
   html.js-animations .text-link:hover,
   html.js-animations .project-card:hover .project-media img { transform: none !important; }

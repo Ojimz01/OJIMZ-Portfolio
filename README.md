@@ -50,31 +50,57 @@ OJIMZ-Portfolio/
 ├── resume.html
 ├── contact.html
 ├── favicon.svg
+├── middleware.js
+├── vercel.json
+├── .env.example
 ├── README.md
+├── DEVELOPMENT_LOG.md
 ├── projects/
 │   └── smart-community-platform.html
+├── admin/
+│   ├── login.html
+│   ├── analytics.html
+│   ├── analytics.js
+│   └── admin.css
+├── api/
+│   ├── _lib/
+│   ├── admin/
+│   └── analytics/
+├── tests/
+│   └── analytics.test.js
 └── assets/
     ├── css/
-    │   ├── base.css
+    │   ├── base.css          # Design tokens (white / violet / silver)
     │   ├── layout.css
     │   ├── components.css
+    │   ├── animations.css    # Restrained motion layer
     │   └── pages/
     ├── js/
-    │   ├── main.js
+    │   ├── main.js           # Shared nav, theme, footer
+    │   ├── animations.js     # Reusable dependency-free animation utilities
+    │   ├── analytics.js      # Privacy-conscious client tracker
     │   └── pages/
     ├── images/
     │   ├── profile/
     │   └── projects/
     ├── icons/
     └── docs/
+        ├── generate_cv.py
+        └── Daniel-Yahaya-CV.pdf
 ```
 
 ## Local Development
 
-No build tools or dependencies are required.
+No build tools or npm dependencies are required for the static site.
 
 1. Open the `OJIMZ-Portfolio` folder in VS Code.
 2. Open `index.html` directly in a browser, or use the VS Code Live Server extension for local preview.
+3. To test the serverless analytics functions locally, copy `.env.example` to `.env.local` and supply your own Neon database URL, session secret and admin password hash. `.env.local` is git-ignored.
+4. Run the analytics unit/integration tests with `node --test tests/analytics.test.js`.
+
+## Animations
+
+All motion lives in `assets/js/animations.js` and `assets/css/animations.css`, layered on top of the existing editorial styles with no external libraries. Effects include staggered scroll reveals, scroll progress, a scroll-aware header, refined nav indicators, smooth mobile menu, 3D project card tilt, magnetic primary buttons, and restrained hero entrances. Everything is disabled or simplified for `prefers-reduced-motion: reduce` and touch devices.
 
 ## Deployment
 
@@ -90,3 +116,4 @@ The site is deployed on Vercel from this GitHub repository.
 - The resume page’s **Download CV (PDF)** button serves `assets/docs/Daniel-Yahaya-CV.pdf`, a two-page A4 CV with selectable text, clickable links and page numbering. Old links to `assets/docs/OJIMZ-Resume.pdf` redirect to the current CV.
 - `assets/docs/generate_cv.py` is the dependency-free source generator for the PDF. After editing CV content in that script, regenerate and verify the PDF with `python assets/docs/generate_cv.py` and commit both the script and the updated PDF so the download always stays current.
 - The portfolio uses real, verified information only.
+- Visitor analytics are privacy-conscious and server-validated: anonymous random visitor IDs, coarse path/event classification, no raw IP addresses, no PII, no fingerprinting, and Do Not Track / Global Privacy Control respected. The protected dashboard is at `/admin/analytics`. See `DEVELOPMENT_LOG.md` and `.env.example` for the required server-side environment variables.
