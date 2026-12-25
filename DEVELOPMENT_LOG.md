@@ -193,3 +193,36 @@ Inspect → implement → test → production build/check → diff and secret sc
 verified files → push to `main` → allow the existing Vercel project to deploy → open the
 live site and verify. Never force-push, reset, create a second Vercel project, change the
 domain, commit secrets, or commit unrelated untracked user files.
+
+## Production Admin Rate-Limit Incident — 2026-12-25
+
+- Traced the frontend sign-in POST to `api/admin/login.js`. The message
+  “Unable to check sign-in rate limits.” is returned when either the client-bucket or
+  account-bucket `checkRateLimit()` call fails, before account lookup or password
+  verification.
+- Both checks use `api/_lib/db.js`: it first runs `ensureSchema()`, then upserts into
+  `analytics_rate_limits(rate_key, window_start, hits)` using `ON CONFLICT (rate_key)`.
+  The table is part of `SCHEMA_SQL` and is created idempotently; this repository has no
+  separate database migration framework or migration file for this table. The upsert
+  needs INSERT, UPDATE, and SELECT privileges and a unique constraint on `rate_key`.
+- The prior production “not configured” response was observed before the reported
+  message changed. It does not establish current production configuration, schema, or
+  grants. No production SQLSTATE, Vercel function log, or production schema was available
+  in this workspace; the precise underlying database error therefore remains unverified.
+  The Neon CLI is installed but unauthenticated, and no Vercel project/log access is
+  configured here. No `.env` file or credential value was read.
+- Added server-only diagnostics for failures: log the client/account stage, allow-listed
+  SQLSTATE/network code, and booleans for the table, expected columns, effective
+  SELECT/INSERT/UPDATE grants, and schema CREATE privilege. Diagnostic SQL is read-only;
+  raw database messages, request identifiers, passwords, and connection strings are not
+  logged or returned to the browser. The generic public error and rate limiting remain.
+- Added a regression test that induces a permission-style SQLSTATE and verifies the
+  response stays generic while structured logs omit the simulated secret/error message.
+  `node --test tests/analytics.test.js`: 13/13 passed, including existing login,
+  rate-limit, session, and logout coverage. This is mock-backed coverage, not a live
+  production login/database verification.
+- **Next step to confirm/fix production root cause:** deploy this diagnostic change via
+  the existing Vercel project, reproduce one normal sign-in attempt, and inspect the
+  Vercel Function log event `admin_login_rate_limit_failure`. Apply a privilege fix or
+  schema migration only after the reported SQLSTATE and booleans identify the failure.
+  Production login/session/logout and the live rate-limit path remain unverified.

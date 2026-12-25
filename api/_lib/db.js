@@ -86,7 +86,73 @@ CREATE INDEX IF NOT EXISTS analytics_events_session_idx ON analytics_events (ses
 CREATE INDEX IF NOT EXISTS analytics_visitors_last_seen_idx ON analytics_visitors (last_seen_at DESC);
 `;
 
+const RATE_LIMIT_DIAGNOSTICS_SQL = `
+WITH rate_limit_relation AS (
+  SELECT to_regclass('analytics_rate_limits')::oid AS relation_oid
+)
+SELECT
+  relation_oid IS NOT NULL AS table_exists,
+  COALESCE((
+    SELECT COUNT(DISTINCT a.attname) = 3
+    FROM pg_attribute a
+    WHERE a.attrelid = rate_limit_relation.relation_oid
+      AND a.attnum > 0
+      AND NOT a.attisdropped
+      AND a.attname IN ('rate_key', 'window_start', 'hits')
+  ), false) AS required_columns_exist,
+  COALESCE((
+    SELECT bool_or(
+      i.indisunique
+      AND i.indisvalid
+      AND i.indnkeyatts = 1
+      AND a.attnum = i.indkey[0]
+    )
+    FROM pg_index i
+    JOIN pg_attribute a
+      ON a.attrelid = i.indrelid
+      AND a.attname = 'rate_key'
+      AND a.attnum > 0
+      AND NOT a.attisdropped
+    WHERE i.indrelid = rate_limit_relation.relation_oid
+  ), false) AS rate_key_unique,
+  CASE WHEN relation_oid IS NULL THEN false
+    ELSE has_table_privilege(current_user, relation_oid, 'INSERT') END AS can_insert,
+  CASE WHEN relation_oid IS NULL THEN false
+    ELSE has_table_privilege(current_user, relation_oid, 'UPDATE') END AS can_update,
+  CASE WHEN relation_oid IS NULL THEN false
+    ELSE has_table_privilege(current_user, relation_oid, 'SELECT') END AS can_select,
+  COALESCE(has_schema_privilege(current_user, current_schema(), 'CREATE'), false)
+    AS can_create_in_current_schema
+FROM rate_limit_relation
+`;
+
 let schemaPromise = null;
+
+function safeDatabaseErrorCode(error) {
+  const code = typeof error?.code === 'string'
+    ? error.code
+    : typeof error?.cause?.code === 'string'
+      ? error.cause.code
+      : '';
+  return /^[A-Z0-9]{5}$/.test(code) ||
+    ['EAI_AGAIN', 'ECONNREFUSED', 'ECONNRESET', 'ENOTFOUND', 'ETIMEDOUT'].includes(code)
+    ? code
+    : 'UNKNOWN';
+}
+
+async function inspectRateLimitStorage() {
+  const rows = await module.exports.sql(RATE_LIMIT_DIAGNOSTICS_SQL);
+  const row = rows[0] || {};
+  return {
+    tableExists: row.table_exists === true,
+    requiredColumnsExist: row.required_columns_exist === true,
+    rateKeyUnique: row.rate_key_unique === true,
+    canInsert: row.can_insert === true,
+    canUpdate: row.can_update === true,
+    canSelect: row.can_select === true,
+    canCreateInCurrentSchema: row.can_create_in_current_schema === true,
+  };
+}
 
 function endpointFromUrl(connectionString) {
   const url = new URL(connectionString);
@@ -169,4 +235,14 @@ async function checkRateLimit(rateKey, maxHits, windowSeconds) {
   return Number(rows[0]?.hits || 1) <= maxHits;
 }
 
-module.exports = { sql, queryOne, ensureSchema, checkRateLimit, SCHEMA_SQL, endpointFromUrl };
+module.exports = {
+  sql,
+  queryOne,
+  ensureSchema,
+  checkRateLimit,
+  inspectRateLimitStorage,
+  safeDatabaseErrorCode,
+  SCHEMA_SQL,
+  RATE_LIMIT_DIAGNOSTICS_SQL,
+  endpointFromUrl,
+};

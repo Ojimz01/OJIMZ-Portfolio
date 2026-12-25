@@ -14,7 +14,7 @@ const {
 const {
   databaseConfigured, getAdminAccount, createAdminSession,
 } = require('../_lib/admin-session');
-const { checkRateLimit } = require('../_lib/db');
+const db = require('../_lib/db');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' });
@@ -35,10 +35,26 @@ module.exports = async function handler(req, res) {
 
   let byClient;
   let byAccount;
+  let rateLimitStage = 'client';
   try {
-    byClient = await checkRateLimit(`admin-login:${clientHash(req)}`, 8, 900);
-    byAccount = await checkRateLimit(`admin-login-id:${identifierHash(identifier.value)}`, 5, 900);
-  } catch (_) {
+    byClient = await db.checkRateLimit(`admin-login:${clientHash(req)}`, 8, 900);
+    rateLimitStage = 'account';
+    byAccount = await db.checkRateLimit(`admin-login-id:${identifierHash(identifier.value)}`, 5, 900);
+  } catch (error) {
+    let storage;
+    let diagnosticCode = null;
+    try {
+      storage = await db.inspectRateLimitStorage();
+    } catch (diagnosticError) {
+      diagnosticCode = db.safeDatabaseErrorCode(diagnosticError);
+    }
+    console.error(JSON.stringify({
+      event: 'admin_login_rate_limit_failure',
+      stage: rateLimitStage,
+      sqlState: db.safeDatabaseErrorCode(error),
+      storage: storage || null,
+      diagnosticSqlState: diagnosticCode,
+    }));
     return json(res, 503, { error: 'Unable to check sign-in rate limits.' });
   }
   if (!byClient || !byAccount) {

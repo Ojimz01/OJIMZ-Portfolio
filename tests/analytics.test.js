@@ -104,6 +104,17 @@ function createFakeDb() {
       rateLimits.set(key, { windowStart: now, hits });
       return [{ hits }];
     }
+    if (q.includes("to_regclass('analytics_rate_limits')")) {
+      return [{
+        table_exists: true,
+        required_columns_exist: true,
+        rate_key_unique: true,
+        can_insert: true,
+        can_update: true,
+        can_select: true,
+        can_create_in_current_schema: true,
+      }];
+    }
     if (q.startsWith('INSERT INTO analytics_visitors')) {
       const [id, country, city, device, browser, source, referrerHost, landing] = params;
       const existing = visitors.get(id);
@@ -615,6 +626,53 @@ test('login accepts email or username, rejects wrong password and rate-limits br
   const limited = makeRes();
   await login(makeReq({ headers, body: { identifier: 'ojimz', password: 'Violet-Harbor-92!q' } }), limited);
   assert.equal(limited.statusCode, 429);
+});
+
+test('login rate-limit failures log sanitized schema diagnostics only', async () => {
+  const fake = createFakeDb();
+  fake.install();
+  db.checkRateLimit = async () => {
+    const error = new Error('Do not log passwords, tokens, or connection strings.');
+    error.code = '42501';
+    throw error;
+  };
+
+  const logs = [];
+  const originalConsoleError = console.error;
+  console.error = (message) => logs.push(String(message));
+  try {
+    const login = require('../api/admin/login');
+    const response = makeRes();
+    await login(makeReq({
+      headers: {
+        host: 'ojimz-portfolio.vercel.app',
+        origin: 'https://ojimz-portfolio.vercel.app',
+        'x-ojimz-admin': '1',
+      },
+      body: { identifier: 'ojimz', password: 'Never-Log-This-42!' },
+    }), response);
+
+    assert.equal(response.statusCode, 503);
+    assert.equal(response.body.error, 'Unable to check sign-in rate limits.');
+    assert.equal(logs.length, 1);
+    const diagnostic = JSON.parse(logs[0]);
+    assert.equal(diagnostic.event, 'admin_login_rate_limit_failure');
+    assert.equal(diagnostic.stage, 'client');
+    assert.equal(diagnostic.sqlState, '42501');
+    assert.deepEqual(diagnostic.storage, {
+      tableExists: true,
+      requiredColumnsExist: true,
+      rateKeyUnique: true,
+      canInsert: true,
+      canUpdate: true,
+      canSelect: true,
+      canCreateInCurrentSchema: true,
+    });
+    assert.equal(logs[0].includes('Never-Log-This-42!'), false);
+    assert.equal(logs[0].includes('Do not log passwords'), false);
+  } finally {
+    console.error = originalConsoleError;
+  }
 });
 
 test('logout revokes session; password change invalidates other sessions and reissues cookie', async () => {
