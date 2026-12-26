@@ -39,6 +39,13 @@ This is a multi-page static portfolio built with **HTML5, CSS3, and vanilla Java
 - Technologies: HTML, CSS, JavaScript, Open-Meteo Weather API, Open-Meteo Geocoding API
 - Dashboard screenshot: `assets/images/projects/skycast-dashboard.png`
 
+**Recall** — a local-first flashcard and study application for creating decks, practising with interactive study sessions and tracking learning progress.
+
+- Live site: https://recall-ojimz.vercel.app
+- Source code: https://github.com/Ojimz01/RECALL
+- Technologies: HTML, CSS, JavaScript, Node.js, Vercel
+- Dashboard screenshot: `assets/images/projects/recall-dashboard.png`
+
 ## Project Structure
 
 ```text
