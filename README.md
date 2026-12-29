@@ -46,6 +46,11 @@ This is a multi-page static portfolio built with **HTML5, CSS3, and vanilla Java
 - Technologies: HTML, CSS, JavaScript, Node.js, Vercel
 - Dashboard screenshot: `assets/images/projects/recall-dashboard.png`
 
+**Linkloom** — a personal link-in-bio platform that brings social profiles, important links and personal information together in one shareable page.
+
+- Live site: https://ojimz-linktree.vercel.app/
+- Homepage screenshot: `assets/images/projects/linkloom-preview.png`
+
 ## Project Structure
 
 ```text
